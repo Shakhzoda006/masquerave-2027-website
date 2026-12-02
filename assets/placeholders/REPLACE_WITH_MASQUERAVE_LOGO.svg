@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96">
+  <defs>
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#39FF14"/>
+      <stop offset="50%" stop-color="#FF1E8E"/>
+      <stop offset="100%" stop-color="#00D4FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Stylized Venetian Domino Mask Icon -->
+  <path d="M14,44 C22,22 44,24 54,34 C64,24 86,22 94,44 C90,64 72,70 54,60 C36,70 18,64 14,44 Z"
+        fill="#0D0D16" stroke="url(#neonGrad)" stroke-width="3"/>
+  <!-- Cutout Eyes -->
+  <ellipse cx="37" cy="45" rx="10" ry="6" fill="#06060A" stroke="#39FF14" stroke-width="1.8"/>
+  <ellipse cx="71" cy="45" rx="10" ry="6" fill="#06060A" stroke="#00D4FF" stroke-width="1.8"/>
+  <!-- Glitch slice across eyes -->
+  <rect x="20" y="43" width="26" height="2" fill="#FF1E8E" opacity="0.85"/>
+  <rect x="62" y="46" width="28" height="2" fill="#39FF14" opacity="0.85"/>
+  <!-- Serif Wordmark -->
+  <text x="110" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" letter-spacing="3" fill="#F5F5FA">MASQUERAVE</text>
+  <text x="112" y="72" font-family="Arial, sans-serif" font-size="10" letter-spacing="3.5" fill="#39FF14">MAY 01–02, 2027 • NAMI ISLAND</text>
+</svg>

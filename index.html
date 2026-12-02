@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASQUERAVE 2027 — May 01–02 | Nami Island</title>
+  <meta name="description" content="A traditional Western masquerade reimagined through electronic music, DJ culture, and contemporary nightlife. May 01–02, 2027 at Nami Island, South Korea." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Neon Background Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-green"></div>
+    <div class="orb orb-pink"></div>
+    <div class="orb orb-blue"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="MASQUERAVE Home">
+        <!-- PLACEHOLDER LOGO: Replace assets/placeholders/REPLACE_WITH_MASQUERAVE_LOGO.svg with final Team A vector logo -->
+        <img src="assets/placeholders/REPLACE_WITH_MASQUERAVE_LOGO.svg" alt="MASQUERAVE Logo Placeholder" class="logo-img" />
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <a href="#tickets" class="nav-link">Tickets</a>
+        <a href="#lineup" class="nav-link">Lineup &amp; Schedule</a>
+        <a href="#map-info" class="nav-link">Map &amp; Info</a>
+        <a href="#gallery" class="nav-link">Mask Gallery</a>
+        <a href="#merch" class="nav-link">Merch</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="phase-pill" title="Early registration price active before full lineup reveal">
+          <span class="pulse-dot"></span> Phase 1 Early Bird
+        </span>
+        <button class="cart-trigger" id="openCartBtn" aria-label="Open Merch Pre-Order Bag">
+          <span>Bag</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+      <a href="#tickets" class="mobile-link">Early-Bird Tickets</a>
+      <a href="#lineup" class="mobile-link">Lineup &amp; Schedule</a>
+      <a href="#map-info" class="mobile-link">Festival Map &amp; Emergency Info</a>
+      <a href="#gallery" class="mobile-link">Mask Gallery (Upload &amp; Rate)</a>
+      <a href="#merch" class="mobile-link">Merch Store</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <span class="kr-subtitle">얼굴 없는 밤</span>
+            <span class="divider-dot">•</span>
+            <span class="en-subtitle">A NIGHT WITHOUT FACES</span>
+          </div>
+
+          <h1 class="hero-title serif-masquerade">
+            MASQUE<span class="disguise-letter" title="Hidden letter motif from Poster 3">R<span class="hidden-d">D</span></span>AVE
+          </h1>
+
+          <p class="hero-tagline serif-italic">
+            “Your mask is your destiny. Follow the path. Hide your face.”
+          </p>
+
+          <p class="hero-desc">
+            A traditional Western masquerade reimagined through electronic music, DJ culture, and contemporary nightlife.
+            Step onto car-free <strong>Nami Island</strong> for two nocturnal days of Techno, EDM, and House—where anonymity unlocks total freedom.
+          </p>
+
+          <div class="hero-meta-grid">
+            <div class="meta-card border-green">
+              <span class="meta-label">DATES &amp; HOURS</span>
+              <strong class="meta-value">MAY 01 – 02, 2027</strong>
+              <span class="meta-sub">18:00 – 03:00 KST Nightly</span>
+            </div>
+            <div class="meta-card border-blue">
+              <span class="meta-label">LOCATION</span>
+              <strong class="meta-value">NAMI ISLAND (남이섬)</strong>
+              <span class="meta-sub">Chuncheon, Gangwon • 5-min Ferry</span>
+            </div>
+            <div class="meta-card border-pink">
+              <span class="meta-label">ENTRY PROTOCOL</span>
+              <strong class="meta-value">MASK + 19+ ID</strong>
+              <span class="meta-sub">Mandatory Mask &amp; Age Check</span>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="#tickets" class="btn btn-primary">Reserve Early-Bird Ticket — ₩89,000</a>
+            <a href="#gallery" class="btn btn-outline">Enter Mask Gallery</a>
+          </div>
+        </div>
+
+        <!-- Poster 2 Showcase with Eye-Area Glitch Effect -->
+        <div class="hero-poster-wrap">
+          <div class="poster-frame" id="posterFrame">
+            <!-- PLACEHOLDER POSTER 2: Replace assets/placeholders/REPLACE_WITH_POSTER_2_EYE_GLITCH.png with Seohyeon's final Poster 2 -->
+            <img
+              src="assets/placeholders/REPLACE_WITH_POSTER_2_EYE_GLITCH.png"
+              alt="MASQUERAVE Poster 2 Placeholder featuring eye-area glitch effect"
+              class="poster-img"
+            />
+            <!-- Live CSS Glitch Overlay targeted specifically on the eye region (36% to 52% height) -->
+            <div class="eye-glitch-band" id="eyeGlitchBand" aria-hidden="true"></div>
+            <div class="poster-qr-chip" title="Simulated QR scan from street poster">
+              <div class="mini-qr" aria-hidden="true"></div>
+              <div>
+                <span class="qr-title">POSTER 02 // QR LINK</span>
+                <span class="qr-sub">Eye-Area Glitch Edition</span>
+              </div>
+            </div>
+          </div>
+          <div class="poster-controls">
+            <button type="button" class="btn-chip" id="toggleGlitchBtn">Eye-Glitch Scan: ON</button>
+            <span class="asset-hint">Asset: <code>REPLACE_WITH_POSTER_2_EYE_GLITCH.png</code></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Step Festival Journey Strip (From Week 3 Deck) -->
+      <div class="container">
+        <div class="journey-strip">
+          <div class="journey-step">
+            <span class="step-num text-green">01</span>
+            <div>
+              <strong>Street Poster QR</strong>
+              <p>Spot the eye-glitch poster &amp; scan into the masquerade.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="step-num text-pink">02</span>
+            <div>
+              <strong>Early Web Access</strong>
+              <p>Lock lowest ticket tiers before mystery guests are revealed.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="step-num text-blue">03</span>
+            <div>
+              <strong>Ticket v1 / v2</strong>
+              <p>Receive foil paper invite by mail or neon wristband at gate.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="step-num text-green">04</span>
+            <div>
+              <strong>Booklet &amp; Stages</strong>
+              <p>Navigate 3 stages across Nami Island with your program guide.</p>
+            </div>
+          </div>
+          <div class="journey-step">
+            <span class="step-num text-pink">05</span>
+            <div>
+              <strong>Gallery &amp; Merch</strong>
+              <p>Upload your masked look, rate top outfits &amp; collect merch.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TICKET RESERVATION SECTION -->
+    <section id="tickets" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker text-green">EARLY REGISTRATION • DYNAMIC TIER PRICING</span>
+            <h2 class="section-title serif-masquerade">Claim Your Masquerade Pass</h2>
+          </div>
+          <p class="section-lead">
+            Tickets start cheap during early promotion and increase in price as mystery artists are unveiled.
+            Early registrars receive <strong>Ticket Version 1</strong> (physical foil-stamped paper invitation delivered via mail).
+          </p>
+        </div>
+
+        <!-- 3-Phase Pricing Escalation Bar -->
+        <div class="pricing-phases">
+          <div class="phase-card active-phase">
+            <div class="phase-top">
+              <span class="badge badge-green">OPEN NOW • SAVE 40%</span>
+              <span class="phase-date">Dec 2026 – Jan 2027</span>
+            </div>
+            <h3 class="serif-masquerade">Phase 1: Blind Mask Early Bird</h3>
+            <p>Lowest price before the final mystery headliner reveal. Includes mailed paper ticket (v1).</p>
+            <div class="phase-price-row">
+              <span>1-Day: <strong>₩89,000</strong></span>
+              <span>2-Day: <strong>₩149,000</strong></span>
+            </div>
+          </div>
+
+          <div class="phase-card locked-phase">
+            <div class="phase-top">
+              <span class="badge badge-pink">LOCKED • NEXT TIER</span>
+              <span class="phase-date">Feb – Mar 2027</span>
+            </div>
+            <h3 class="serif-masquerade">Phase 2: Lineup Reveal Tier</h3>
+            <p>Activates when the blank mystery slot is unveiled on Instagram.</p>
+            <div class="phase-price-row">
+              <span>1-Day: <strong>₩129,000</strong></span>
+              <span>2-Day: <strong>₩199,000</strong></span>
+            </div>
+          </div>
+
+          <div class="phase-card locked-phase">
+            <div class="phase-top">
+              <span class="badge badge-blue">LOCKED • FINAL GATE</span>
+              <span class="phase-date">Apr – May 02, 2027</span>
+            </div>
+            <h3 class="serif-masquerade">Phase 3: Full Lineup &amp; Onsite</h3>
+            <p>Standard gate admission. Onsite RFID wristband (v2) issued at Gapyeong Pier.</p>
+            <div class="phase-price-row">
+              <span>1-Day: <strong>₩169,000</strong></span>
+              <span>2-Day: <strong>₩249,000</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Reservation Form + Ticket Preview -->
+        <div class="ticket-booking-grid">
+          <form class="glass-panel booking-form" id="ticketForm">
+            <h3 class="panel-title serif-masquerade">Early-Bird Ticket Reservation</h3>
+
+            <div class="form-row">
+              <label class="form-label">Select Pass Tier (Phase 1 Active)</label>
+              <div class="tier-selector" id="tierSelector">
+                <label class="tier-option selected">
+                  <input type="radio" name="ticketTier" value="1-Day Early Bird" data-price="89000" checked />
+                  <div class="tier-info">
+                    <strong>1-Day Early Bird Pass</strong>
+                    <span>Round-trip Nami Ferry + All 3 Stages</span>
+                  </div>
+                  <span class="tier-price">₩89,000</span>
+                </label>
+
+                <label class="tier-option">
+                  <input type="radio" name="ticketTier" value="2-Day Full Masquerade" data-price="149000" />
+                  <div class="tier-info">
+                    <strong>2-Day Full Masquerade Pass</strong>
+                    <span>May 01 &amp; 02 Access + Ferry + Priority Entry</span>
+                  </div>
+                  <span class="tier-price">₩149,000</span>
+                </label>
+
+                <label class="tier-option">
+                  <input type="radio" name="ticketTier" value="VIP Royal Box + Mask Case" data-price="239000" />
+                  <div class="tier-info">
+                    <strong>VIP Royal Box + Hardshell Mask Case</strong>
+                    <span>2-Day Elevated Viewing Deck + Exclusive Merch</span>
+                  </div>
+                  <span class="tier-price">₩239,000</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-split">
+              <div class="form-group">
+                <label for="ticketDay" class="form-label">Attendance Date</label>
+                <select id="ticketDay" class="form-control">
+                  <option value="May 01, 2027 (Fri)">May 01, 2027 (Friday Night)</option>
+                  <option value="May 02, 2027 (Sat)">May 02, 2027 (Saturday Night)</option>
+                  <option value="May 01–02, 2027 (Both Days)">May 01–02, 2027 (2-Day Pass)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="ticketQty" class="form-label">Quantity (Max 4 per ID)</label>
+                <select id="ticketQty" class="form-control">
+                  <option value="1">1 Ticket</option>
+                  <option value="2">2 Tickets</option>
+                  <option value="3">3 Tickets</option>
+                  <option value="4">4 Tickets</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Ticket Format (Ticket 2 Specification)</label>
+              <div class="format-toggle">
+                <label class="format-card selected" id="fmtV1Label">
+                  <input type="radio" name="ticketFormat" value="v1-mail" checked />
+                  <strong>Version 1: Mailed Paper Ticket</strong>
+                  <span>Foil-stamped collectible paper ticket shipped free to early registrars.</span>
+                </label>
+                <label class="format-card" id="fmtV2Label">
+                  <input type="radio" name="ticketFormat" value="v2-wristband" />
+                  <strong>Version 2: Onsite Neon Wristband</strong>
+                  <span>Pick up glowing RFID wristband at Gapyeong Wharf Gate on event day.</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-split">
+              <div class="form-group">
+                <label for="guestName" class="form-label">Full Legal Name (For 19+ ID Match)</label>
+                <input type="text" id="guestName" class="form-control" placeholder="e.g., Shakhzoda Niyazova" required />
+              </div>
+              <div class="form-group">
+                <label for="guestEmail" class="form-label">Email Address</label>
+                <input type="email" id="guestEmail" class="form-control" placeholder="you@example.com" required />
+              </div>
+            </div>
+
+            <div class="form-group" id="shippingGroup">
+              <label for="shippingAddress" class="form-label">Postal Delivery Address (For Ticket Version 1 Paper Mail)</label>
+              <input type="text" id="shippingAddress" class="form-control" placeholder="Street, District, City, Postal Code (South Korea / Intl)" required />
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="ageConfirm" required />
+              <span>I confirm all attendees are <strong>19+ (born 2008 or earlier)</strong> and will present a physical government ID/passport + masquerade mask at the Nami Island gate.</span>
+            </label>
+
+            <div class="booking-footer">
+              <div class="total-display">
+                <span>Early-Bird Total</span>
+                <strong id="ticketTotalDisplay">₩89,000</strong>
+              </div>
+              <button type="submit" class="btn btn-primary">Confirm Reservation</button>
+            </div>
+          </form>
+
+          <!-- Live Ticket Preview / Issued Voucher -->
+          <div class="ticket-preview-column">
+            <div class="physical-ticket-card" id="ticketVoucherCard">
+              <div class="ticket-stub-top">
+                <span class="ticket-badge" id="previewFormatBadge">TICKET 2 • VERSION 1 (MAILED PAPER EDITION)</span>
+                <span class="ticket-serial" id="previewSerial">NO. MSQ-2027-0419</span>
+              </div>
+              <div class="ticket-body">
+                <h4 class="serif-masquerade ticket-brand">MASQUERAVE</h4>
+                <p class="ticket-kr">얼굴 없는 밤 • NAMI ISLAND, KR</p>
+                <div class="ticket-grid-info">
+                  <div>
+                    <span class="t-lbl">PASS</span>
+                    <strong id="previewTier">1-Day Early Bird Pass</strong>
+                  </div>
+                  <div>
+                    <span class="t-lbl">DATE</span>
+                    <strong id="previewDate">May 01, 2027 (Fri)</strong>
+                  </div>
+                  <div>
+                    <span class="t-lbl">GUEST</span>
+                    <strong id="previewGuest">UNMASKED GUEST</strong>
+                  </div>
+                  <div>
+                    <span class="t-lbl">QTY / PAID</span>
+                    <strong id="previewQtyPrice">1x • ₩89,000</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="ticket-perforation"></div>
+              <div class="ticket-stub-bottom">
+                <div class="barcode-lines" aria-hidden="true"></div>
+                <span class="stub-note">VALID WITH MASK + PHOTO ID • FERRY INCLUDED</span>
+              </div>
+            </div>
+
+            <div class="booking-confirmation-box hidden" id="bookingSuccessBox">
+              <h4 class="text-green">✓ Reservation Locked!</h4>
+              <p id="bookingSuccessMsg"></p>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print / Save Voucher</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LINEUP & INTERACTIVE TIMELINE SECTION -->
+    <section id="lineup" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker text-pink">3 STAGES • 9 HEADLINERS + 1 MYSTERY SLOT</span>
+            <h2 class="section-title serif-masquerade">Lineup &amp; Program Timeline</h2>
+          </div>
+          <p class="section-lead">
+            Full freedom—nobody knows it’s you. Explore our three genre realms across Nami Island, plus one blank slot reserved for a secret masked guest.
+          </p>
+        </div>
+
+        <!-- 3 Stages Showcase (Directly from Poster 3) -->
+        <div class="stages-grid">
+          <article class="stage-card stage-green">
+            <div class="stage-header">
+              <span class="stage-num">01</span>
+              <span class="stage-tag">METASEQUOIA FOREST</span>
+            </div>
+            <h3 class="serif-masquerade">Techno Stage</h3>
+            <ul class="artist-list">
+              <li>
+                <span class="artist-name serif-masquerade">ANYMA</span>
+                <span class="artist-meta">Audio-Visual Melodic Techno</span>
+              </li>
+              <li>
+                <span class="artist-name serif-masquerade">CHARLOTTE DE WITTE</span>
+                <span class="artist-meta">Acid &amp; Peak-Time Techno</span>
+              </li>
+              <li>
+                <span class="artist-name serif-masquerade">BORIS BREJCHA</span>
+                <span class="artist-meta">High-Tech Minimal (Joker Mask Set)</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="stage-card stage-pink">
+            <div class="stage-header">
+              <span class="stage-num">02</span>
+              <span class="stage-tag">RIVERSIDE AMPHITHEATER</span>
+            </div>
+            <h3 class="serif-masquerade">EDM Mainstage</h3>
+            <ul class="artist-list">
+              <li>
+                <span class="artist-name serif-masquerade">LADY GAGA</span>
+                <span class="artist-meta">Theatrical Chromatica Midnight Ball</span>
+              </li>
+              <li>
+                <span class="artist-name serif-masquerade">DAVID GUETTA</span>
+                <span class="artist-meta">Future Rave Anthem Set</span>
+              </li>
+              <li>
+                <span class="artist-name serif-masquerade">MARTIN GARRIX</span>
+                <span class="artist-meta">Progressive Laser Finale</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="stage-card stage-blue">
+            <div class="stage-header">
+              <span class="stage-num">03</span>
+              <span class="stage-tag">SECRET GARDEN CLEARING</span>
+            </div>
+            <h3 class="serif-masquerade">House Stage</h3>
+            <ul class="artist-list">
+              <li>
+                <span class="artist-name serif-masquerade">PEGGY GOU</span>
+                <span class="artist-meta">K-House &amp; Eclectic Club Grooves</span>
+              </li>
+              <li>
+                <span class="artist-name serif-masquerade">CHARLI XCX</span>
+                <span class="artist-meta">Hyper-Club Midnight DJ Set</span>
+              </li>
+              <li>
+                <span class="artist-name serif-masquerade">FRED AGAIN..</span>
+                <span class="artist-meta">Live Emotional UK Garage / House</span>
+              </li>
+              <li class="mystery-slot">
+                <span class="artist-name serif-masquerade">[ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ? &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ]</span>
+                <span class="artist-meta text-pink">BLANK LINEUP SLOT • UNVEILED FEB 2027</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Mystery Artist Teaser Widget -->
+        <div class="mystery-teaser-bar">
+          <div>
+            <span class="badge badge-pink">PRE-POSTER TEASER</span>
+            <strong class="serif-masquerade">Who is hiding behind the 10th mask?</strong>
+            <span class="muted-text">Submit your guess before Phase 2 reveal for a chance at backstage mask upgrades.</span>
+          </div>
+          <form class="mystery-form" id="mysteryForm">
+            <input type="text" id="mysteryGuessInput" class="form-control" placeholder="Type artist name..." required />
+            <button type="submit" class="btn btn-outline">Lock Guess</button>
+          </form>
+        </div>
+        <p class="mystery-feedback text-green" id="mysteryFeedback"></p>
+
+        <!-- Interactive Booklet Timetable -->
+        <div class="timetable-wrapper">
+          <div class="timetable-controls">
+            <div class="day-tabs" role="tablist">
+              <button type="button" class="tab-btn active" data-day="day1">Day 1 — May 01 (Fri)</button>
+              <button type="button" class="tab-btn" data-day="day2">Day 2 — May 02 (Sat)</button>
+            </div>
+            <div class="stage-filters">
+              <button type="button" class="filter-chip active" data-stage="all">All Stages</button>
+              <button type="button" class="filter-chip" data-stage="techno">Techno</button>
+              <button type="button" class="filter-chip" data-stage="edm">EDM</button>
+              <button type="button" class="filter-chip" data-stage="house">House</button>
+            </div>
+          </div>
+
+          <div class="schedule-list" id="scheduleList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FESTIVAL MAP, DRESS CODE & EMERGENCY CONTACTS -->
+    <section id="map-info" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker text-blue">PROGRAM BOOKLET SYNC • NAVIGATION &amp; SAFETY</span>
+            <h2 class="section-title serif-masquerade">Nami Island Grounds &amp; Protocol</h2>
+          </div>
+          <p class="section-lead">
+            Click any numbered zone on the festival map to inspect stages, ferry terminals, mask photo booths, and emergency support.
+          </p>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-canvas-box">
+            <!-- PLACEHOLDER MAP: Replace assets/placeholders/REPLACE_WITH_FESTIVAL_MAP.png with Soobin's final booklet map -->
+            <img
+              src="assets/placeholders/REPLACE_WITH_FESTIVAL_MAP.png"
+              alt="Nami Island MASQUERAVE 2027 Festival Map Placeholder"
+              class="festival-map-img"
+            />
+            <!-- Interactive Hotspot Buttons aligned to the 8 map zones -->
+            <button class="map-pin pin-blue" style="left: 15.4%; top: 55.2%;" data-zone="01" aria-label="Zone 01 Ferry Pier">01</button>
+            <button class="map-pin pin-green" style="left: 35.8%; top: 34.2%;" data-zone="02" aria-label="Zone 02 Techno Stage">02</button>
+            <button class="map-pin pin-pink" style="left: 79.5%; top: 51.3%;" data-zone="03" aria-label="Zone 03 EDM Mainstage">03</button>
+            <button class="map-pin pin-blue" style="left: 54.1%; top: 31.5%;" data-zone="04" aria-label="Zone 04 House Stage">04</button>
+            <button class="map-pin pin-pink" style="left: 44.5%; top: 48.0%;" data-zone="05" aria-label="Zone 05 Mask Gallery Booth">05</button>
+            <button class="map-pin pin-green" style="left: 51.2%; top: 63.8%;" data-zone="06" aria-label="Zone 06 Merch Pavilion">06</button>
+            <button class="map-pin pin-white" style="left: 67.9%; top: 61.8%;" data-zone="07" aria-label="Zone 07 Hydration and Food">07</button>
+            <button class="map-pin pin-red" style="left: 27.9%; top: 62.5%;" data-zone="08" aria-label="Zone 08 Medical Tent">08</button>
+          </div>
+
+          <div class="map-sidebar">
+            <div class="glass-panel zone-inspector" id="zoneInspector">
+              <span class="badge badge-blue" id="zoneCodeBadge">ZONE 01</span>
+              <h3 class="serif-masquerade" id="zoneTitle">Ferry Pier &amp; Main Gate</h3>
+              <p id="zoneDesc">
+                5-minute ferry crossing from Gapyeong Wharf (1024 Bukhangangbyeon-ro). Present your mailed paper ticket (v1) or QR voucher alongside your physical 19+ ID to receive your RFID wristband (v2).
+              </p>
+              <div class="zone-meta" id="zoneMeta">
+                <span><strong>Hours:</strong> 16:30 – 03:30 (Night Shuttle Ferries every 20 min)</span>
+              </div>
+            </div>
+
+            <div class="zone-quick-list" id="zoneQuickList"></div>
+          </div>
+        </div>
+
+        <!-- Additional Info Grid (Booklet Page 4: Dress Code, Transit, Emergency Contacts) -->
+        <div class="info-cards-grid">
+          <div class="glass-panel info-card">
+            <span class="info-kicker text-pink">WHAT TO WEAR &amp; EXPECT</span>
+            <h3 class="serif-masquerade">Masquerade Dress Code</h3>
+            <ul class="clean-list">
+              <li><strong>Masks Mandatory:</strong> Venetian domino masks, baroque lace, cyber-visors, or hand-crafted neon masks required upon entry.</li>
+              <li><strong>ID Visibility Rule:</strong> Full-face helmets must be removable at Gate 01 for 19+ facial/ID verification.</li>
+              <li><strong>Attire Vibe:</strong> Gothic evening silhouettes, metallic tailoring, or nocturnal ravewear in acid green, magenta, and electric blue.</li>
+            </ul>
+          </div>
+
+          <div class="glass-panel info-card">
+            <span class="info-kicker text-blue">GETTING TO NAMI ISLAND</span>
+            <h3 class="serif-masquerade">Ferry &amp; Night Transit</h3>
+            <ul class="clean-list">
+              <li><strong>ITX-Cheongchun Train:</strong> 42 min from Yongsan/Cheongnyangni to Gapyeong Station, then 5-min taxi to Gapyeong Wharf.</li>
+              <li><strong>Festival Night Ferries:</strong> Extended MASQUERAVE ferry service runs continuously until 03:30 AM on May 01 &amp; 02.</li>
+              <li><strong>Direct Rave Shuttles:</strong> Return buses depart Gapyeong Wharf for Hongdae, Gangnam, and Daejeon at 03:15 AM.</li>
+            </ul>
+          </div>
+
+          <div class="glass-panel info-card emergency-card">
+            <span class="info-kicker text-red">EMERGENCY &amp; FESTIVAL SAFETY</span>
+            <h3 class="serif-masquerade">24/7 On-Site Contacts</h3>
+            <ul class="clean-list">
+              <li><strong>Medical &amp; First Aid Tent (Zone 08):</strong> <code>+82-31-580-8199</code></li>
+              <li><strong>Festival Security &amp; Crowd Safety:</strong> <code>+82-10-2027-0501</code></li>
+              <li><strong>Gapyeong Wharf &amp; Ferry Ops:</strong> <code>+82-31-580-8114</code></li>
+              <li><strong>Korea National Emergency:</strong> <code>112</code> (Police) • <code>119</code> (Ambulance/Fire)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MASK GALLERY SECTION ("Take picture and load pics on website") -->
+    <section id="gallery" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker text-pink">CROWD ARCHIVE • UPLOAD, LIKE &amp; RATE</span>
+            <h2 class="section-title serif-masquerade">The Unmasked Mask Gallery</h2>
+          </div>
+          <p class="section-lead">
+            Took a photo at the festival or testing your masquerade look? Upload your picture below.
+            Viewers can rate (1–5 stars) and like entries—the most liked looks automatically rise to the top.
+          </p>
+        </div>
+
+        <!-- Gallery Toolbar: Upload Button + Sorting Controls -->
+        <div class="gallery-toolbar">
+          <button type="button" class="btn btn-primary" id="openUploadModalBtn">+ Upload Your Mask Photo</button>
+
+          <div class="sort-controls">
+            <label for="gallerySortSelect" class="sort-label">Sort Gallery By:</label>
+            <select id="gallerySortSelect" class="form-control sort-select">
+              <option value="most-liked" selected>Most Liked (Top Ranked)</option>
+              <option value="highest-rated">Highest Star Rating</option>
+              <option value="newest">Newest Uploads</option>
+            </select>
+            <button type="button" class="btn-chip" id="resetGalleryBtn" title="Restore initial mock photos">Reset Demo</button>
+          </div>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- MERCH STOREFRONT SECTION (Merch 1) -->
+    <section id="merch" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker text-green">MERCH 1 • PHYSICAL MEMORIES</span>
+            <h2 class="section-title serif-masquerade">Official Artifacts &amp; Gear</h2>
+          </div>
+          <p class="section-lead">
+            Pre-order essential gear online for home delivery or express pickup, or visit the <strong>Nami Island Merch Pavilion (Zone 06)</strong> for onsite-exclusive editions.
+          </p>
+        </div>
+
+        <div class="merch-filter-row">
+          <button type="button" class="filter-chip active" data-merch-filter="all">All Merch (6)</button>
+          <button type="button" class="filter-chip" data-merch-filter="online">Online Pre-Order Available</button>
+          <button type="button" class="filter-chip" data-merch-filter="onsite">Onsite Purchase Only</button>
+        </div>
+
+        <div class="merch-grid" id="merchGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <h3 class="serif-masquerade footer-logo">MASQUERAVE 2027</h3>
+        <p class="footer-sub">May 01–02, 2027 • Nami Island, Chuncheon, South Korea • 얼굴 없는 밤</p>
+      </div>
+      <div class="footer-links">
+        <a href="#tickets">Tickets</a>
+        <a href="#lineup">Lineup</a>
+        <a href="#map-info">Map &amp; Safety</a>
+        <a href="#gallery">Mask Gallery</a>
+        <a href="#merch">Merch</a>
+      </div>
+      <p class="footer-credit">
+        Team A Graphic Design Festival System • Typography: Serif (Masquerade) + Sans-Serif (Info) • Palette: Neon Green, Pink &amp; Blue.
+      </p>
+    </div>
+  </footer>
+
+  <!-- UPLOAD MASK PHOTO MODAL -->
+  <div class="modal-backdrop hidden" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="serif-masquerade" id="uploadModalTitle">Upload Your Mask Look</h3>
+        <button type="button" class="close-modal-btn" id="closeUploadModalBtn" aria-label="Close Modal">&times;</button>
+      </div>
+      <form id="galleryUploadForm" class="modal-body">
+        <div class="form-group">
+          <label for="photoFileInput" class="form-label">Select Mask Photo (JPG, PNG, WebP)</label>
+          <input type="file" id="photoFileInput" accept="image/*" class="form-control" required />
+          <div class="upload-preview-box hidden" id="uploadPreviewBox">
+            <img id="uploadPreviewImg" alt="Selected mask preview" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="photoTitleInput" class="form-label">Mask Title / Look Name</label>
+          <input type="text" id="photoTitleInput" class="form-control" placeholder="e.g., Neon Venetian Cyber-Mask" maxlength="48" required />
+        </div>
+
+        <div class="form-split">
+          <div class="form-group">
+            <label for="photoAuthorInput" class="form-label">Your Alias / Handle</label>
+            <input type="text" id="photoAuthorInput" class="form-control" placeholder="@your_handle" maxlength="28" required />
+          </div>
+          <div class="form-group">
+            <label for="photoStageInput" class="form-label">Stage / Location</label>
+            <select id="photoStageInput" class="form-control">
+              <option value="Techno Stage">Techno Stage</option>
+              <option value="EDM Mainstage">EDM Mainstage</option>
+              <option value="House Stage">House Stage</option>
+              <option value="Mask Photo Wall">Mask Photo Wall</option>
+              <option value="Nami Ferry Pier">Nami Ferry Pier</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Publish to Mask Gallery</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER MERCH CART DRAWER -->
+  <div class="drawer-backdrop hidden" id="cartDrawer">
+    <div class="drawer-panel">
+      <div class="modal-head">
+        <h3 class="serif-masquerade">Online Pre-Order Bag</h3>
+        <button type="button" class="close-modal-btn" id="closeCartBtn" aria-label="Close Bag">&times;</button>
+      </div>
+      <div class="drawer-body" id="cartItemsContainer"></div>
+      <div class="drawer-footer">
+        <div class="total-display">
+          <span>Pre-Order Subtotal</span>
+          <strong id="cartSubtotal">₩0</strong>
+        </div>
+        <button type="button" class="btn btn-primary full-width" id="checkoutMerchBtn">Complete Pre-Order</button>
+        <p class="merch-checkout-msg text-green hidden" id="merchCheckoutMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
