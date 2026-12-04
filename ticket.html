@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASQUERAVE 2027 — Ticket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #050508;
+      color: #f4f4f8;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      gap: 1.25rem;
+    }
+    .toolbar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      padding: 0.7rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #11111a;
+      color: #fff;
+    }
+    .btn-green {
+      background: #39ff14;
+      color: #050508;
+      border-color: #39ff14;
+    }
+    .ticket-img-wrap {
+      max-width: 960px;
+      width: 100%;
+    }
+    #ticketRenderedImg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      border: 1px solid #ff1e8e;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      #ticketRenderedImg { border: none; border-radius: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="index.html#tickets" class="btn">← Back</a>
+    <button type="button" class="btn btn-green" onclick="window.print()">Print Ticket</button>
+    <a id="downloadTicketBtn" class="btn" download="MASQUERAVE-2027-TICKET.png">Download Image</a>
+  </div>
+
+  <div class="ticket-img-wrap">
+    <img id="ticketRenderedImg" alt="MASQUERAVE 2027 Official Ticket" />
+  </div>
+
+  <canvas id="ticketCanvas" width="1200" height="540" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      const saved = JSON.parse(localStorage.getItem("masquerave_last_ticket") || "null") || {
+        serial: "MSQ-2027-0419",
+        tier: "1-Day Pass",
+        date: "May 01, 2027",
+        format: "Mailed Paper Ticket",
+        guest: "GUEST",
+        qty: 1,
+        total: "₩89,000"
+      };
+
+      const canvas = document.getElementById("ticketCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      function drawTicket(logoImg) {
+        // Obsidian background
+        ctx.fillStyle = "#07070d";
+        ctx.fillRect(0, 0, W, H);
+
+        // Neon outer border
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#39ff14");
+        grad.addColorStop(0.5, "#ff1e8e");
+        grad.addColorStop(1, "#00d4ff");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(18, 18, W - 36, H - 36);
+
+        // Perforation line separating main ticket & stub
+        const stubX = 870;
+        ctx.save();
+        ctx.setLineDash([10, 10]);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(stubX, 24);
+        ctx.lineTo(stubX, H - 24);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw real Masquerave Logo if loaded
+        if (logoImg) {
+          ctx.drawImage(logoImg, 54, 44, 240, 148);
+        }
+
+        // Header text
+        ctx.fillStyle = "#39ff14";
+        ctx.font = "700 18px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("MAY. 01 - 02. 2027  •  NAMI ISLAND", 320, 82);
+
+        ctx.fillStyle = "#f4f4f8";
+        ctx.font = "700 46px 'Cinzel', Georgia, serif";
+        ctx.fillText("MASQUERAVE", 320, 138);
+
+        ctx.fillStyle = "#ff1e8e";
+        ctx.font = "700 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("NO MINORS+  •  MASK & PHOTO ID REQUIRED", 320, 174);
+
+        // Ticket details grid
+        const fields = [
+          { label: "GUEST", val: saved.guest, x: 58, y: 265 },
+          { label: "PASS", val: saved.tier, x: 470, y: 265 },
+          { label: "DATE", val: saved.date, x: 58, y: 375 },
+          { label: "FORMAT", val: saved.format.toUpperCase(), x: 470, y: 375 },
+        ];
+
+        fields.forEach((f) => {
+          ctx.fillStyle = "#8e92a8";
+          ctx.font = "600 15px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(f.label, f.x, f.y);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 26px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(f.val, f.x, f.y + 34);
+        });
+
+        // Bottom serial
+        ctx.fillStyle = "#00d4ff";
+        ctx.font = "700 18px monospace";
+        ctx.fillText(`SERIAL: #${saved.serial}   |   QTY: ${saved.qty}   |   PAID: ${saved.total}`, 58, 485);
+
+        // Right Stub
+        ctx.fillStyle = "#ff1e8e";
+        ctx.font = "700 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("ADMIT ONE", 915, 78);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 24px 'Cinzel', Georgia, serif";
+        ctx.fillText("MASQUERAVE", 915, 116);
+
+        ctx.fillStyle = "#39ff14";
+        ctx.font = "700 20px monospace";
+        ctx.fillText(`#${saved.serial}`, 915, 155);
+
+        // Vertical barcode bars on stub
+        let bx = 915;
+        const pattern = [4, 2, 6, 3, 2, 5, 3, 4, 2, 6, 3, 2, 4, 5, 2, 3, 6, 2, 4, 3];
+        pattern.forEach((w, i) => {
+          ctx.fillStyle = i % 3 === 0 ? "#39ff14" : i % 3 === 1 ? "#ffffff" : "#00d4ff";
+          ctx.fillRect(bx, 195, w, 220);
+          bx += w + 5;
+        });
+
+        ctx.fillStyle = "#8e92a8";
+        ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("SCAN AT NAMI GATE", 915, 455);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const imgEl = document.getElementById("ticketRenderedImg");
+        const dlBtn = document.getElementById("downloadTicketBtn");
+        imgEl.src = dataUrl;
+        dlBtn.href = dataUrl;
+        dlBtn.download = `MASQUERAVE-${saved.serial}.png`;
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("autoprint") === "1") {
+          setTimeout(() => window.print(), 250);
+        }
+      }
+
+      const logo = new Image();
+      logo.onload = () => drawTicket(logo);
+      logo.onerror = () => drawTicket(null);
+      logo.src = "assets/logo.jpg";
+    })();
+  </script>
+</body>
+</html>
