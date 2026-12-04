@@ -5,7 +5,7 @@
    ========================================================================== */
 
 :root {
-  --bg: #050508;
+  --bg: #000000;
   --surface: #0b0b12;
   --surface-2: #12121d;
   --border: rgba(255, 255, 255, 0.11);
@@ -55,7 +55,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(5, 5, 8, 0.92);
+  background: rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
@@ -172,28 +172,31 @@ body {
 
 /* Hero */
 .hero {
-  padding: 3.5rem 0 4.5rem;
+  padding: 3rem 0 4.25rem;
   border-bottom: 1px solid var(--border);
+  background: #000000;
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1fr 0.92fr;
+  grid-template-columns: 1.05fr 0.95fr;
   gap: 3rem;
   align-items: center;
 }
 
-.hero-heading {
-  font-size: clamp(2.6rem, 5.5vw, 4.4rem);
-  margin: 0 0 1rem;
-  line-height: 1.05;
+.hero-logo-img {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  display: block;
+  margin: 0 0 1.25rem;
 }
 
 .hero-lead {
   color: var(--muted);
   font-size: 1.05rem;
   max-width: 46ch;
-  margin: 0 0 2rem;
+  margin: 0 0 1.85rem;
 }
 
 .hero-actions {
@@ -204,7 +207,7 @@ body {
 
 .hero-poster img {
   width: 100%;
-  max-width: 440px;
+  max-width: 430px;
   margin-left: auto;
   display: block;
   border-radius: 8px;
@@ -217,7 +220,7 @@ body {
   border-bottom: 1px solid var(--border);
 }
 .section-dark {
-  background: #08080e;
+  background: #06060b;
 }
 
 .section-header {
@@ -654,7 +657,7 @@ body {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(0, 0, 0, 0.82);
   z-index: 80;
   display: flex;
   align-items: center;

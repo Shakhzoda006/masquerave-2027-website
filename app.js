@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return "₩" + Number(n).toLocaleString("ko-KR");
   }
 
-  // 1. Ticket Reservation + Direct Redirect to Ticket Image
+  // 1. Ticket Reservation + Direct Redirect to Official Ticket Image
   const ticketForm = document.getElementById("ticketForm");
   const ticketDay = document.getElementById("ticketDay");
   const ticketQty = document.getElementById("ticketQty");
@@ -55,17 +55,6 @@ document.addEventListener("DOMContentLoaded", () => {
     previewDate.textContent = ticketDay.value;
     previewGuest.textContent = guestName.value.trim() ? guestName.value.trim().toUpperCase() : "—";
     previewQtyPrice.textContent = `${qty} × ${formatKRW(total)}`;
-
-    const ticketData = {
-      serial: currentSerial,
-      tier: tierInput.value,
-      date: ticketDay.value,
-      format: formatInput.value,
-      guest: guestName.value.trim() ? guestName.value.trim().toUpperCase() : "GUEST",
-      qty,
-      total: formatKRW(total)
-    };
-    localStorage.setItem("masquerave_last_ticket", JSON.stringify(ticketData));
   }
 
   document.querySelectorAll('input[name="ticketTier"]').forEach((el) => el.addEventListener("change", syncTicketState));
@@ -95,13 +84,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3. Mask Gallery (Upload, Like, Rate, Sort)
+  // 3. Mask Gallery (Real Uploaded Photos + Upload, Like, Rate, Sort)
   const INITIAL_GALLERY = [
     {
       id: "m0237",
       label: "MASK #0237",
       category: "MOST CREATIVE",
-      image: "assets/placeholders/REPLACE_WITH_GALLERY_MASK_0237.jpg",
+      image: "assets/gallery-1.jpg",
       likes: 128,
       liked: false,
       ratingSum: 196,
@@ -113,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "m0114",
       label: "MASK #0114",
       category: "BEST HANDMADE",
-      image: "assets/placeholders/REPLACE_WITH_GALLERY_MASK_0114.jpg",
+      image: "assets/gallery-2.jpg",
       likes: 94,
       liked: false,
       ratingSum: 141,
@@ -125,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "m0482",
       label: "MASK #0482",
       category: "BEST ALTER EGO",
-      image: "assets/placeholders/REPLACE_WITH_GALLERY_MASK_0482.jpg",
+      image: "assets/gallery-3.jpg",
       likes: 76,
       liked: false,
       ratingSum: 112,
@@ -137,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
       id: "m0309",
       label: "MASK #0309",
       category: "MOST CREATIVE",
-      image: "assets/placeholders/REPLACE_WITH_GALLERY_MASK_0309.jpg",
+      image: "assets/gallery-4.jpg",
       likes: 61,
       liked: false,
       ratingSum: 88,
@@ -147,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
-  const GALLERY_KEY = "masquerave_gallery_v2";
+  const GALLERY_KEY = "masquerave_gallery_v3";
   let galleryItems = JSON.parse(localStorage.getItem(GALLERY_KEY) || "null") || structuredClone(INITIAL_GALLERY);
 
   const galleryGrid = document.getElementById("galleryGrid");
