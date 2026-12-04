@@ -6,7 +6,4 @@ All official Team A graphics, ticket artwork, and gallery photos are wired into 
 - `assets/ticket-final.jpg` — Official Ticket Front & Back (shown when pressing **Open Ticket** or **Print Ticket**)
 - `assets/map.jpg` — Official Nami Island Festival Map
 - `assets/gallery-1.jpg` to `assets/gallery-4.jpg` — Mask Gallery images
-- `assets/merch-stickers.jpg`, `assets/merch-mask-pouch.jpg`, `assets/merch-wristband.jpg`, `assets/merch-tote-bag.jpg` — Merch images
-
-## Optional Placeholder
-- `assets/placeholders/REPLACE_WITH_MERCH_ONSITE_MASK.webp` — Onsite-only mask item photo.
+- `assets/merch-stickers.jpg`, `assets/merch-mask-pouch.jpg`, `assets/merch-wristband.jpg`, `assets/merch-tote-bag.jpg`, `assets/merch-mask.webp` — Merch images
