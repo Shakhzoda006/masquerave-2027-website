@@ -308,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name: "Limited Neon Masquerave Mask",
       price: 45000,
       mode: "onsite",
-      image: "assets/placeholders/REPLACE_WITH_MERCH_ONSITE_MASK.jpg"
+      image: "assets/placeholders/REPLACE_WITH_MERCH_ONSITE_MASK.webp"
     }
   ];
 

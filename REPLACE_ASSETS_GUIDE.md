@@ -9,4 +9,4 @@ All official Team A graphics, ticket artwork, and gallery photos are wired into 
 - `assets/merch-stickers.jpg`, `assets/merch-mask-pouch.jpg`, `assets/merch-wristband.jpg`, `assets/merch-tote-bag.jpg` — Merch images
 
 ## Optional Placeholder
-- `assets/placeholders/REPLACE_WITH_MERCH_ONSITE_MASK.jpg` — Replace if you add a photo for the onsite-only mask item.
+- `assets/placeholders/REPLACE_WITH_MERCH_ONSITE_MASK.webp` — Onsite-only mask item photo.
