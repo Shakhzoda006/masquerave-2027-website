@@ -1,0 +1,2 @@
+Optional: Place Elephant.ttf or Elephant.woff2 in this folder for local Elephant title rendering.
+Otherwise, the site automatically uses system Elephant (if installed) or falls back to Abril Fatface.
