@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickets — MASQUERAVE 2027</title>
+  <meta name="description" content="Get your MASQUERAVE 2027 1-day pass: Saturday, May 01, 20:00 — 02:00, Nami Island. ₩89,000.">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-sub">
+
+  <!-- ================= FLOATING UI ================= -->
+  <div class="topbar" aria-hidden="true"></div>
+  <a href="index.html" class="corner corner-tl" aria-label="MASQUERAVE — home"><span class="logo-glitch corner-logo"><img src="assets/logo-blue.png" alt="" class="lg-blue"><img src="assets/logo.png" alt="" class="lg-pink"></span></a>
+  <nav class="navlinks info" aria-label="Pages">
+    <a href="timetable.html" data-scramble>TIMETABLE</a>
+    <a href="survival.html" data-scramble>MAP &amp; INFO</a>
+    <a href="gallery.html" data-scramble>MASK GALLERY</a>
+    <a href="merch.html" data-scramble>MERCH</a>
+  </nav>
+  <div class="corner corner-tr">
+    <button type="button" class="chip on" data-sound aria-pressed="true">♪ SOUND ON</button>
+    <button type="button" class="chip" id="bagBtn" aria-label="Open bag">BAG <span id="bagCount">0</span></button>
+    <a href="tickets.html" class="chip chip-loud nav-cta" aria-current="page" data-scramble>TICKETS</a>
+    <button type="button" class="chip" id="menuBtn" aria-expanded="false" aria-controls="menu" data-scramble>MENU</button>
+  </div>
+
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <button type="button" class="chip menu-close" id="menuClose">CLOSE ✕</button>
+    <a href="timetable.html" style="--r:-4deg;--x:2vw;--d:0s" data-scramble>TIMETABLE</a>
+    <a href="survival.html" style="--r:3deg;--x:22vw;--d:.06s" data-scramble>MAP &amp; INFO</a>
+    <a href="gallery.html" style="--r:-2deg;--x:8vw;--d:.12s" data-scramble>MASK GALLERY</a>
+    <a href="merch.html" style="--r:4deg;--x:28vw;--d:.18s" data-scramble>MERCH</a>
+    <a href="tickets.html" aria-current="page" style="--r:-3deg;--x:12vw;--d:.24s" data-scramble>TICKETS</a>
+    <p class="info menu-foot">NO FACES, NO NAMES, MAY 01, 2027, NAMI ISLAND</p>
+  </nav>
+
+  <main id="main">
+    <section class="section tix" id="tickets">
+      <header class="sec-head">
+        <p class="info kicker"><a href="index.html" class="back">← BACK TO THE RAVE</a> · TICKETS</p>
+        <h2 class="title sec-title glitch" data-text="GET A NEW FACE">GET A NEW FACE</h2>
+        <p class="sec-sub">Early registration rate. Prices go up as the night gets closer.</p>
+      </header>
+      <div class="tix-layout">
+        <form class="tix-form" id="tixForm">
+          <div class="field">
+            <span class="info flabel">PASS</span>
+            <div class="tile on tile-fixed"><b>1-DAY PASS</b><small>One night only: Saturday, May 01, 20:00 — 02:00, ₩89,000 / person</small></div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <span class="info flabel">QUANTITY</span>
+              <div class="stepper"><button type="button" id="qtyMinus" aria-label="Fewer tickets">−</button><output id="qtyOut">1</output><button type="button" id="qtyPlus" aria-label="More tickets">+</button></div>
+            </div>
+            <div class="field">
+              <span class="info flabel">YOUR MASK NUMBER</span>
+              <div class="maskid"><strong id="maskNum">#0000</strong><button type="button" class="btn btn-sm" id="reroll">REROLL ↻</button></div>
+            </div>
+          </div>
+          <fieldset class="field">
+            <legend class="info flabel">DELIVERY</legend>
+            <div class="tiles">
+              <label class="tile on"><input type="radio" name="delivery" value="MAILED PAPER TICKET" checked><b>PAPER TICKET</b><small>Mailed to you</small></label>
+              <label class="tile"><input type="radio" name="delivery" value="ONSITE WRISTBAND"><b>WRISTBAND</b><small>Pick up at the gate</small></label>
+            </div>
+          </fieldset>
+          <div class="two">
+            <label class="field"><span class="info flabel">REAL NAME (FOR THE BOUNCER ONLY)</span><input class="input" id="gName" name="name" placeholder="Name on your ID" autocomplete="name" required></label>
+            <label class="field"><span class="info flabel">EMAIL</span><input class="input" id="gEmail" type="email" name="email" placeholder="you@example.com" autocomplete="email" required></label>
+          </div>
+          <label class="field" id="addrField"><span class="info flabel">MAILING ADDRESS</span><input class="input" id="gAddr" name="address" placeholder="Street, city, postal code" autocomplete="street-address" required></label>
+          <label class="check"><input type="checkbox" required><span>I'm 19+ and will bring ID and a mask. No mask, no entry.</span></label>
+          <div class="tix-total">
+            <div><span class="info flabel">TOTAL</span><strong id="total">₩89,000</strong></div>
+            <button type="submit" class="btn btn-pink" data-scramble>RESERVE</button>
+          </div>
+          <p class="demo-note">Concept site for a class project — nothing is charged and nothing leaves your browser.</p>
+        </form>
+
+        <div class="tix-side">
+          <div class="ticket-live" id="ticketLive">
+            <div class="tl-top info"><span id="tDelivery">MAILED PAPER TICKET</span><span>ADMIT <b id="tQty">1</b></span></div>
+            <p class="title tl-title">MASQUERAVE</p>
+            <p class="info tl-loc">MAY 01, 2027, NAMI ISLAND</p>
+            <div class="tl-grid">
+              <div><span class="info">PASS</span><strong id="tPass">1-DAY PASS</strong></div>
+              <div><span class="info">NIGHT</span><strong id="tNight">SAT, MAY 01</strong></div>
+              <div><span class="info">GUEST</span><strong id="tGuest">██████</strong></div>
+              <div><span class="info">TOTAL</span><strong id="tTotal">₩89,000</strong></div>
+            </div>
+            <div class="tl-bot">
+              <div><span class="info tl-small">TONIGHT YOU ARE</span><div class="tl-mask" id="tMask">#0000</div></div>
+              <div class="barcode" aria-hidden="true"></div>
+            </div>
+            <p class="info tl-fine">NO MINORS, 19+ ID, MASK REQUIRED</p>
+          </div>
+          <div class="tix-done" id="tixDone" hidden>
+            <p class="info" id="doneMsg">RESERVED</p>
+            <div class="tv-bar">
+              <button type="button" class="btn btn-pink btn-sm" id="openTicket">OPEN TICKET</button>
+              <button type="button" class="btn btn-sm" id="printTicket">PRINT TICKET</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="foot">
+    <p class="title foot-big">NO FACES.<br><span>NO NAMES.</span></p>
+    <div class="foot-row info">
+      <span>MASQUERAVE, MAY 01, 2027, NAMI ISLAND</span>
+      <span>INFO@MASQUERAVE.KR</span>
+      <span>NO MINORS, 19+ ID</span>
+    </div>
+    <button type="button" class="btn" id="unmaskBtn">TAKE OFF YOUR MASK</button>
+    <p class="foot-small">Graphic Design (B) Final Project, Team A, a concept festival — no real tickets are sold.</p>
+  </footer>
+
+  <div class="unmasked-bar" id="unmaskedBar" hidden>
+    <span>You took your mask off. Everything got very polite.</span>
+    <button type="button" id="remaskBtn">Put it back on</button>
+  </div>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div class="overlay" id="bagOverlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <div class="dhead"><h3 class="title" id="bagTitle">YOUR BAG</h3><button type="button" class="x" data-close aria-label="Close bag">✕</button></div>
+      <div class="dbody" id="bagItems"></div>
+      <div class="dfoot">
+        <div class="prow"><span class="info">TOTAL</span><strong class="price" id="bagTotal">₩0</strong></div>
+        <button type="button" class="btn btn-pink" id="checkout">PLACE PRE-ORDER</button>
+        <p class="info bag-msg" id="bagMsg" hidden></p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="overlay ticket-view" id="ticketView" hidden>
+    <img data-slot="ticket-final" alt="Your MASQUERAVE 2027 ticket">
+    <div class="tv-bar">
+      <button type="button" class="btn btn-pink btn-sm" id="tvPrint">PRINT</button>
+      <a class="btn btn-sm" id="tvDownload" download="MASQUERAVE-2027-TICKET">DOWNLOAD</a>
+      <button type="button" class="btn btn-sm" data-close>CLOSE</button>
+    </div>
+  </div>
+
+  <div class="stamp" id="stamp" hidden><div><b>RESERVED</b><span id="stampSub">WELCOME, MASK #0000</span></div></div>
+  <div class="fx" id="fx" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

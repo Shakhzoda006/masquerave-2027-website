@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Survival Kit — MASQUERAVE 2027</title>
+  <meta name="description" content="MASQUERAVE survival kit: festival map, emergency numbers, medical tent, safe zone, ferry and lost &amp; found. May 01, 2027, Nami Island.">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-sub">
+
+  <!-- ================= FLOATING UI ================= -->
+  <div class="topbar" aria-hidden="true"></div>
+  <a href="index.html" class="corner corner-tl" aria-label="MASQUERAVE — home"><span class="logo-glitch corner-logo"><img src="assets/logo-blue.png" alt="" class="lg-blue"><img src="assets/logo.png" alt="" class="lg-pink"></span></a>
+  <nav class="navlinks info" aria-label="Pages">
+    <a href="timetable.html" data-scramble>TIMETABLE</a>
+    <a href="survival.html" class="on" aria-current="page" data-scramble>MAP &amp; INFO</a>
+    <a href="gallery.html" data-scramble>MASK GALLERY</a>
+    <a href="merch.html" data-scramble>MERCH</a>
+  </nav>
+  <div class="corner corner-tr">
+    <button type="button" class="chip on" data-sound aria-pressed="true">♪ SOUND ON</button>
+    <button type="button" class="chip" id="bagBtn" aria-label="Open bag">BAG <span id="bagCount">0</span></button>
+    <a href="tickets.html" class="chip chip-loud nav-cta" data-scramble>TICKETS</a>
+    <button type="button" class="chip" id="menuBtn" aria-expanded="false" aria-controls="menu" data-scramble>MENU</button>
+  </div>
+
+  <nav class="menu" id="menu" aria-label="Main" hidden>
+    <button type="button" class="chip menu-close" id="menuClose">CLOSE ✕</button>
+    <a href="timetable.html" style="--r:-4deg;--x:2vw;--d:0s" data-scramble>TIMETABLE</a>
+    <a href="survival.html" aria-current="page" style="--r:3deg;--x:22vw;--d:.06s" data-scramble>MAP &amp; INFO</a>
+    <a href="gallery.html" style="--r:-2deg;--x:8vw;--d:.12s" data-scramble>MASK GALLERY</a>
+    <a href="merch.html" style="--r:4deg;--x:28vw;--d:.18s" data-scramble>MERCH</a>
+    <a href="tickets.html" style="--r:-3deg;--x:12vw;--d:.24s" data-scramble>TICKETS</a>
+    <p class="info menu-foot">NO FACES, NO NAMES, MAY 01, 2027, NAMI ISLAND</p>
+  </nav>
+
+  <main id="main">
+    <section class="section mapsec" id="map">
+      <header class="sec-head">
+        <p class="info kicker"><a href="index.html" class="back">← BACK TO THE RAVE</a> · MAP &amp; INFO</p>
+        <h2 class="title sec-title glitch" data-text="SURVIVAL KIT">SURVIVAL KIT</h2>
+        <p class="sec-sub">The map, the ferry, the people who help. The notes are stuck on badly — drag them wherever you like.</p>
+      </header>
+      <div class="map-layout">
+        <figure class="map-frame">
+          <div class="map-wrap" id="mapWrap">
+            <img data-slot="map" alt="Illustrated map of the MASQUERAVE grounds on Nami Island" id="mapImg">
+            <span class="map-scan" aria-hidden="true"></span>
+            <span class="map-zoom" id="mapZoom" aria-hidden="true"></span>
+          </div>
+          <ul class="legend info"><li>INFORMATION</li><li>FIRST AID</li><li>RESTROOMS</li><li>SHOWER</li><li>BAR</li><li>SMOKING AREA</li></ul>
+        </figure>
+        <div class="wall" id="wall">
+          <article class="note note-pink wild" style="--r:-3deg"><h3>IN AN EMERGENCY</h3><ul><li>Police <strong>112</strong></li><li>Fire &amp; Ambulance <strong>119</strong></li><li>Korea Travel Helpline <strong>1330</strong></li></ul></article>
+          <article class="note note-black wild" style="--r:2deg"><h3>FESTIVAL HQ</h3><ul><li>Masquerave Info Desk</li><li><strong>+82 33-000-2027</strong></li><li>Open 17:00 — 03:00</li><li>info@masquerave.kr</li></ul></article>
+          <article class="note note-green wild" style="--r:-1.5deg"><h3>MEDICAL TENT</h3><ul><li>Next to the EDM Stage @ JANDI</li><li>Open all night</li><li>First aid, water and rest area</li></ul></article>
+          <article class="note note-purple wild" style="--r:3deg"><h3>SAFE ZONE</h3><ul><li>Feel unsafe or need help? Find any staff member in a <strong>neon green vest</strong>, or go to the Safe Zone next to the Info Desk.</li></ul></article>
+          <article class="note note-yellow wild" style="--r:-2.5deg"><h3>FERRY &amp; SHUTTLE</h3><ul><li>Ferries every <strong>20 min</strong>, 17:00 — 03:00</li><li>Last ferry to the mainland <strong>03:30</strong></li><li>Shuttle buses every <strong>20 min</strong> from Gapyeong Wharf</li></ul></article>
+          <article class="note note-mint wild" style="--r:1deg"><h3>LOST &amp; FOUND</h3><ul><li>Info Desk, by the Entrance</li><li>Items held until <strong>May 08, 2027</strong></li></ul></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="foot">
+    <p class="title foot-big">NO FACES.<br><span>NO NAMES.</span></p>
+    <div class="foot-row info">
+      <span>MASQUERAVE, MAY 01, 2027, NAMI ISLAND</span>
+      <span>INFO@MASQUERAVE.KR</span>
+      <span>NO MINORS, 19+ ID</span>
+    </div>
+    <button type="button" class="btn" id="unmaskBtn">TAKE OFF YOUR MASK</button>
+    <p class="foot-small">Graphic Design (B) Final Project, Team A, a concept festival — no real tickets are sold.</p>
+  </footer>
+
+  <div class="unmasked-bar" id="unmaskedBar" hidden>
+    <span>You took your mask off. Everything got very polite.</span>
+    <button type="button" id="remaskBtn">Put it back on</button>
+  </div>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div class="overlay" id="bagOverlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+      <div class="dhead"><h3 class="title" id="bagTitle">YOUR BAG</h3><button type="button" class="x" data-close aria-label="Close bag">✕</button></div>
+      <div class="dbody" id="bagItems"></div>
+      <div class="dfoot">
+        <div class="prow"><span class="info">TOTAL</span><strong class="price" id="bagTotal">₩0</strong></div>
+        <button type="button" class="btn btn-pink" id="checkout">PLACE PRE-ORDER</button>
+        <p class="info bag-msg" id="bagMsg" hidden></p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="fx" id="fx" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

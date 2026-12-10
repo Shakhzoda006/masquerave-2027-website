@@ -13,7 +13,6 @@
 
   /* ---------- 1. ASSET LOADER (real file if present, glitch placeholder if not) ---------- */
   const SLOTS = {
-    'logo':            { w: 600,  h: 220, label: 'LOGO + MASK' },
     'poster':          { w: 800,  h: 1100, label: 'MAIN POSTER' },
     'map':             { w: 1200, h: 860, label: 'FESTIVAL MAP' },
     'ticket-final':    { w: 1400, h: 560, label: 'FINAL TICKET DESIGN' },
@@ -78,7 +77,7 @@
   }
 
   /* ---------- 2. TINY WEB-AUDIO RAVE SYNTH (muted until toggled) ---------- */
-  let actx = null, soundOn = false;
+  let actx = null, soundOn = true; // on by default; browsers only start audio after the first press anyway
   function beep(freq = 220, dur = 0.08, type = 'sawtooth', gain = 0.06, slide = 0) {
     if (!soundOn || reduced) return;
     try {
@@ -95,16 +94,17 @@
       o.start(t); o.stop(t + dur);
     } catch {}
   }
-  function setSound(on) {
+  function setSound(on, quiet = false) {
     soundOn = on;
     $$('[data-sound]').forEach(b => {
       b.textContent = on ? '♪ SOUND ON' : '♪ SOUND OFF';
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    if (on) { beep(220, .09, 'triangle', .08); setTimeout(() => beep(440, .14, 'triangle', .08), 80); }
+    if (on && !quiet) { beep(220, .09, 'triangle', .08); setTimeout(() => beep(440, .14, 'triangle', .08), 80); }
   }
   $$('[data-sound]').forEach(b => b.addEventListener('click', () => setSound(!soundOn)));
+  setSound(true, true);
 
   /* ---------- 3. TOAST + TEXT SCRAMBLE ---------- */
   let toastTimer;
@@ -134,7 +134,7 @@
   /* ---------- 4. MASK CURSOR + GLOBAL CLICK GLITCH ---------- */
   const fx = $('#fx');
   const COLORS = ['#EA43D0', '#9933FF', '#86F060', '#4F99FF', '#73EFEB', '#F4FA3C'];
-  const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'ANONYMOUS', 'KEEP DANCING', '01—02 MAY', 'NOT YOUR NAME'];
+  const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'ANONYMOUS', 'KEEP DANCING', 'MAY 01', 'NOT YOUR NAME'];
 
   if (finePointer && !reduced) {
     const cur = $('#cursor');
@@ -190,17 +190,34 @@
     }
   });
 
+  // set by the home page's hero; other pages keep these no-ops
+  let glitchVtoD = () => {}, vChar = null;
+  let maskCode = '';
+  const newCode = () => '#' + String(Math.floor(100 + Math.random() * 8999)).padStart(4, '0');
+  const store = (kind, key, val) => { try { const s = window[kind]; if (val === undefined) return s.getItem(key); s.setItem(key, val); } catch { return null; } };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlays(); });
+
   /* ---------- 5. ENTRY GATE (press & hold to put mask on) ---------- */
-  const gate = $('#gate'), gateBtn = $('#gateBtn'), gateHint = $('#gateHint');
+  // once per tab: coming back from another page, or reloading, skips the gate
+  const gate = $('#gate');
+  if (gate && store('sessionStorage', 'mqr-masked')) {
+    gate.remove();
+    document.body.classList.remove('locked');
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
+  } else if (gate) {
+  const gateBtn = $('#gateBtn'), gateHint = $('#gateHint');
   const bars = $('#gateBars');
   for (let i = 0; i < 12; i++) bars.appendChild(document.createElement('i'));
 
+  const HOLD_SECONDS = 0.75;
   let prog = 0, holding = false, gateDone = false, lastT = 0;
   function openGate() {
     if (gateDone) return;
     gateDone = true;
     gate.classList.add('open');
     document.body.classList.remove('locked');
+    store('sessionStorage', 'mqr-masked', '1');
     beep(130, .25, 'sawtooth', .09, 260);
     setTimeout(() => gate.remove(), 750);
     setTimeout(glitchVtoD, 650);
@@ -208,7 +225,7 @@
   function gateTick(t) {
     if (gateDone) return;
     const dt = lastT ? (t - lastT) / 1000 : 0; lastT = t;
-    prog = Math.max(0, Math.min(1, prog + (holding ? dt / 1.15 : -dt * 1.6)));
+    prog = Math.max(0, Math.min(1, prog + (holding ? dt / HOLD_SECONDS : -dt * 1.6)));
     gate.style.setProperty('--p', prog.toFixed(3));
     if (holding && !reduced) {
       const s = prog * 10;
@@ -223,20 +240,43 @@
   }
   requestAnimationFrame(gateTick);
 
-  const startHold = e => { if (e) e.preventDefault(); holding = true; gateHint.textContent = 'KEEP HOLDING...'; };
+  const gateLabel = $('.gate-label', gateBtn), GATE_LABEL = gateLabel.textContent;
+  let holdStart = 0, nudgeT;
+  // a quick tap/click: shake the button and say what to do instead of silently draining
+  function nudgeGate() {
+    gateBtn.classList.remove('nudge'); void gateBtn.offsetWidth;
+    gateBtn.classList.add('nudge');
+    gateLabel.textContent = 'HOLD IT';
+    gateHint.textContent = "DON'T JUST TAP — PRESS AND HOLD.";
+    beep(150, .12, 'square', .05, -60);
+    clearTimeout(nudgeT);
+    nudgeT = setTimeout(() => { gateLabel.textContent = GATE_LABEL; gateBtn.classList.remove('nudge'); }, 900);
+  }
+  const startHold = e => {
+    if (e) e.preventDefault();
+    if (holding || gateDone) return; // key auto-repeat fires keydown again and again
+    holding = true;
+    holdStart = performance.now();
+    clearTimeout(nudgeT);
+    gateLabel.textContent = GATE_LABEL;
+    gateBtn.classList.remove('nudge');
+    gateHint.textContent = 'KEEP HOLDING...';
+  };
   const stopHold = () => {
     if (!holding || gateDone) return;
     holding = false;
-    if (prog > 0.08 && prog < 1) gateHint.textContent = 'TOO SOON — YOUR FACE IS STILL SHOWING.';
+    if (performance.now() - holdStart < 300) nudgeGate();
+    else if (prog > 0.08 && prog < 1) gateHint.textContent = 'TOO SOON — YOUR FACE IS STILL SHOWING.';
   };
+  const isHoldKey = e => e.code === 'Space' || e.key === 'Enter';
   gateBtn.addEventListener('pointerdown', startHold);
   addEventListener('pointerup', stopHold);
   addEventListener('pointercancel', stopHold);
   addEventListener('keydown', e => {
-    if (e.code === 'Space' && !gateDone && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); holding = true; }
-    if (e.key === 'Escape') closeOverlays();
+    if (isHoldKey(e) && !gateDone && document.activeElement?.tagName !== 'INPUT') startHold(e);
   });
-  addEventListener('keyup', e => { if (e.code === 'Space' && !gateDone) stopHold(); });
+  addEventListener('keyup', e => { if (isHoldKey(e) && !gateDone) stopHold(); });
+  }
 
   /* ---------- 6. MENU ---------- */
   const menu = $('#menu'), menuBtn = $('#menuBtn');
@@ -251,15 +291,16 @@
 
   /* ---------- 7. HERO: living letters + mask lens on poster ---------- */
   const heroTitle = $('#heroTitle');
+  if (heroTitle) {
   $$('.w', heroTitle).forEach(w => {
     const txt = w.textContent;
     w.innerHTML = [...txt].map(c => `<span class="ch" data-c="${c}">${c}</span>`).join('');
   });
   const chars = $$('.ch', heroTitle);
-  const vChar = chars.find(c => c.dataset.c === 'V');
+  vChar = chars.find(c => c.dataset.c === 'V');
   const otherChars = chars.filter(c => c !== vChar);
 
-  function glitchVtoD() {
+  glitchVtoD = function () {
     if (!vChar || reduced || document.hidden || document.body.classList.contains('unmasked') || vChar.dataset.vGlitching) return;
     vChar.dataset.vGlitching = '1';
     vChar.textContent = pick(GLYPHS);
@@ -275,7 +316,7 @@
       vChar.classList.remove('v-glitch');
       delete vChar.dataset.vGlitching;
     }, 900);
-  }
+  };
 
   chars.forEach(ch => ch.addEventListener('click', () => {
     if (ch === vChar) return glitchVtoD();
@@ -318,6 +359,7 @@
   poster.addEventListener('pointerleave', () => {
     lens.style.setProperty('--mx', '-400px');
   });
+  }
 
   /* ---------- 8. MARQUEES + SCROLL VELOCITY SKEW ---------- */
   $$('.marquee').forEach(m => {
@@ -365,13 +407,14 @@
 
   /* ---------- 10. GUESS WHO (3 headliner teasers) ---------- */
   const TEASERS = [
-    { slot: 'teaser-ladygaga', name: 'LADY GAGA', stage: 'EDM STAGE, 22:30 — 00:00', clue: 'Sixteen Grammys. Born for the theatrics of a mask.', r: '-2deg' },
-    { slot: 'teaser-anyma',    name: 'ANYMA',     stage: 'TECHNO STAGE, 22:00 — 23:45', clue: 'Melodic techno built for giant screens and human-machine silhouettes.', r: '1.5deg' },
-    { slot: 'teaser-peggygou', name: 'PEGGY GOU', stage: 'HOUSE STAGE, 22:45 — 00:15', clue: 'Seoul-born, Berlin-forged house selector.', r: '-1.5deg' }
+    { slot: 'teaser-ladygaga', name: 'LADY GAGA', stage: 'EDM STAGE @ JANDI, 00:15 — 01:45', c: 'var(--pink)', clue: 'Sixteen Grammys. Born for the theatrics of a mask.', r: '-2deg' },
+    { slot: 'teaser-anyma',    name: 'ANYMA',     stage: 'TECHNO STAGE @ MAUM, 00:00 — 01:30', c: 'var(--mint)', clue: 'Melodic techno built for giant screens and human-machine silhouettes.', r: '1.5deg' },
+    { slot: 'teaser-peggygou', name: 'PEGGY GOU', stage: 'HOUSE STAGE @ HANOK, 00:30 — 02:00', c: 'var(--green)', clue: 'Seoul-born, Berlin-forged house selector.', r: '-1.5deg' }
   ];
   const teaserBox = $('#teasers');
+  if (teaserBox) {
   teaserBox.innerHTML = TEASERS.map((t, i) => `
-    <article class="teaser wild" style="--r:${t.r}" tabindex="0" role="button" aria-expanded="false" data-i="${i}">
+    <article class="teaser wild" style="--r:${t.r};--c:${t.c}" tabindex="0" role="button" aria-expanded="false" data-i="${i}">
       <div class="teaser-img"><img data-slot="${t.slot}" alt="Masked artist teaser"><span class="band" aria-hidden="true"></span></div>
       <div class="teaser-body">
         <span class="info teaser-tag">${t.stage}</span>
@@ -395,25 +438,28 @@
     card.addEventListener('click', toggle);
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   });
+  }
 
   /* ---------- 11. TIMETABLE (20:00 — 02:00, 360 min = 540px -> 1.5px/min) ---------- */
+  // final line-up from the programme booklet. s/e = minutes after 20:00
   const SETS = [
-    { stage: 'techno', s: 0,   e: 110, time: '20:00 — 21:50', name: 'BORIS BREJCHA',     note: 'High-tech minimal' },
-    { stage: 'techno', s: 120, e: 225, time: '22:00 — 23:45', name: 'ANYMA ★',           note: 'Headliner, Live AV' },
-    { stage: 'techno', s: 235, e: 330, time: '23:55 — 01:30', name: 'CHARLOTTE DE WITTE',note: 'Acid / peak-time' },
-    { stage: 'edm',    s: 15,  e: 135, time: '20:15 — 22:15', name: 'MARTIN GARRIX',     note: 'Mainstage anthems' },
-    { stage: 'edm',    s: 150, e: 240, time: '22:30 — 00:00', name: 'LADY GAGA ★',       note: 'Headliner, Special set' },
-    { stage: 'edm',    s: 250, e: 345, time: '00:10 — 01:45', name: 'DAVID GUETTA',      note: 'Late-night close' },
-    { stage: 'house',  s: 30,  e: 150, time: '20:30 — 22:30', name: 'FRED AGAIN..',      note: 'Emotional club live' },
-    { stage: 'house',  s: 165, e: 255, time: '22:45 — 00:15', name: 'PEGGY GOU ★',       note: 'Headliner' },
-    { stage: 'house',  s: 265, e: 360, time: '00:25 — 02:00', name: 'CHARLI XCX',        note: 'Club brat DJ set' }
+    { stage: 'techno', s: 0,   e: 90,  time: '20:00 — 21:30', name: 'BORIS BREJCHA',      note: 'High-tech minimal' },
+    { stage: 'techno', s: 120, e: 210, time: '22:00 — 23:30', name: 'CHARLOTTE DE WITTE', note: 'Acid / peak-time' },
+    { stage: 'techno', s: 240, e: 330, time: '00:00 — 01:30', name: 'ANYMA',              note: 'Headliner, Live AV' },
+    { stage: 'edm',    s: 15,  e: 105, time: '20:15 — 21:45', name: 'MARTIN GARRIX',      note: 'Mainstage anthems' },
+    { stage: 'edm',    s: 135, e: 225, time: '22:15 — 23:45', name: 'DAVID GUETTA',       note: 'Peak-time anthems' },
+    { stage: 'edm',    s: 255, e: 345, time: '00:15 — 01:45', name: 'LADY GAGA ★',        note: 'Headliner, Special live set' },
+    { stage: 'house',  s: 30,  e: 120, time: '20:30 — 22:00', name: 'FRED AGAIN..',       note: 'Emotional club live' },
+    { stage: 'house',  s: 150, e: 240, time: '22:30 — 00:00', name: 'CHARLI XCX ★',       note: 'Special live set' },
+    { stage: 'house',  s: 270, e: 360, time: '00:30 — 02:00', name: 'PEGGY GOU',          note: 'Headliner, Closing set' }
   ];
   const STAGES = [
-    { id: 'techno', label: 'TECHNO STAGE', color: 'var(--mint)' },
-    { id: 'edm',    label: 'EDM STAGE',    color: 'var(--pink)' },
-    { id: 'house',  label: 'HOUSE STAGE',  color: 'var(--green)' }
+    { id: 'techno', label: 'TECHNO @ MAUM', color: 'var(--mint)' },
+    { id: 'edm',    label: 'EDM @ JANDI',    color: 'var(--pink)' },
+    { id: 'house',  label: 'HOUSE @ HANOK',  color: 'var(--green)' }
   ];
   const ttBody = $('#ttBody');
+  if (ttBody) {
   const hoursHTML = ['20:00','21:00','22:00','23:00','00:00','01:00','02:00']
     .map((h, i) => `<span style="top:${i * 90}px">${h}</span>`).join('');
   const colsHTML = STAGES.map(st => {
@@ -457,11 +503,13 @@
     e.currentTarget.textContent = on ? 'MASK ALL' : 'UNMASK ALL';
     e.currentTarget.setAttribute('aria-pressed', String(on));
   });
+  }
 
   /* ---------- 12. TICKETS (bugs fixed + 3D tilt + redaction + stamp) ---------- */
   const tixForm = $('#tixForm'), ticketLive = $('#ticketLive');
-  let qty = 1, maskCode = '';
-  const newCode = () => '#' + String(Math.floor(100 + Math.random() * 8999)).padStart(4, '0');
+  if (tixForm) {
+  const PASS_PRICE = 89000; // one night only (May 01), one pass type
+  let qty = 1;
   function setCode(c) {
     maskCode = c;
     $('#maskNum').textContent = c;
@@ -480,25 +528,19 @@
     return clean.split(/\s+/).map(w => w[0].toUpperCase() + '█'.repeat(Math.max(2, w.length - 1))).join(' ');
   }
   function syncTiles() {
-    $$('.tile', tixForm).forEach(t => t.classList.toggle('on', $('input', t).checked));
+    $$('.tile input', tixForm).forEach(i => i.closest('.tile').classList.toggle('on', i.checked));
   }
   function updateTicket() {
     syncTiles();
-    const passEl = $('input[name="pass"]:checked', tixForm);
-    const twoDay = passEl.value === '2-DAY PASS';
-    $('#nightField').hidden = twoDay;
-    const night = twoDay ? 'MAY 01 + 02' : $('input[name="night"]:checked', tixForm).value;
     const delivery = $('input[name="delivery"]:checked', tixForm).value;
     const mailed = delivery === 'MAILED PAPER TICKET';
     $('#addrField').hidden = !mailed;
     $('#gAddr').required = mailed;
     $('#gAddr').disabled = !mailed;
 
-    const total = Number(passEl.dataset.price) * qty;
+    const total = PASS_PRICE * qty;
     $('#qtyOut').textContent = qty;
     $('#total').textContent = won(total);
-    $('#tPass').textContent = passEl.value;
-    $('#tNight').textContent = night;
     $('#tDelivery').textContent = delivery;
     $('#tQty').textContent = qty;
     $('#tTotal').textContent = won(total);
@@ -545,9 +587,11 @@
     a.href = url;
     a.download = 'MASQUERAVE-2027-TICKET.' + (real ? url.split('.').pop() : 'svg');
   });
+  }
 
   /* ---------- 13. MAP MAGNIFIER + DRAGGABLE STICKY NOTES ---------- */
   const mapWrap = $('#mapWrap'), zoom = $('#mapZoom');
+  if (mapWrap) {
   resolveSlot('map').then(({ url }) => { zoom.style.backgroundImage = `url("${url}")`; });
   mapWrap.addEventListener('pointermove', e => {
     const r = mapWrap.getBoundingClientRect();
@@ -558,6 +602,7 @@
     zoom.style.backgroundSize = `${r.width * scale}px ${r.height * scale}px`;
     zoom.style.backgroundPosition = `${-(x * scale - 85)}px ${-(y * scale - 85)}px`;
   });
+  }
 
   let zTop = 5;
   function makeDraggable(el, onEnd) {
@@ -607,9 +652,10 @@
     { id: '#0371', cat: 'MOST CREATIVE',  votes: 33, slot: 'mask-07', r: '-3.5deg',ox: '6px',  oy: '8px' },
     { id: '#0950', cat: 'BEST HANDMADE',  votes: 29, slot: 'mask-08', r: '2deg',   ox: '-2px', oy: '-4px' }
   ];
+  const board = $('#board'), leaders = $('#leaders');
+  if (board) {
   let masks = SEED_MASKS.map((m, i) => ({ ...m, order: i, voted: false }));
   let galCat = 'ALL', galSort = 'votes';
-  const board = $('#board'), leaders = $('#leaders');
 
   function renderLeaders() {
     const cats = ['MOST CREATIVE', 'BEST HANDMADE', 'BEST ALTER EGO'];
@@ -692,6 +738,7 @@
     renderGallery();
     toast(`POSTED ANONYMOUSLY AS ${id}`);
   });
+  }
 
   /* ---------- 15. MERCH + BAG ---------- */
   const MERCH = [
@@ -702,8 +749,10 @@
     { id: 'bands',    slot: 'merch-wristbands', name: 'GLOW WRISTBANDS (×4)', price: 12000, where: 'onsite', desc: 'Pink, yellow, blue and green glow bands printed with NO FACES, NO NAMES.', r: '-2deg' }
   ];
   let merchFilter = 'all';
-  const bag = new Map();
+  const bag = new Map((() => { try { return JSON.parse(store('localStorage', 'mqr-bag')) || []; } catch { return []; } })()
+    .filter(([id]) => MERCH.some(m => m.id === id)));
   const shelf = $('#shelf');
+  if (shelf) {
 
   function renderMerch() {
     const list = MERCH.filter(m => merchFilter === 'all' || m.where === merchFilter);
@@ -739,6 +788,7 @@
     $$('#merchPills .pill').forEach(x => x.classList.remove('on'));
     p.classList.add('on'); merchFilter = p.dataset.where; renderMerch();
   }));
+  }
 
   function renderBag() {
     let count = 0, total = 0;
@@ -757,13 +807,14 @@
       nq <= 0 ? bag.delete(id) : bag.set(id, nq);
       renderBag();
     }));
+    store('localStorage', 'mqr-bag', JSON.stringify([...bag]));
   }
   renderBag();
   $('#bagBtn').addEventListener('click', () => { $('#bagMsg').hidden = true; openOverlay('#bagOverlay'); });
   $('#checkout').addEventListener('click', () => {
     if (!bag.size) return toast('YOUR BAG IS EMPTY');
     const msg = $('#bagMsg');
-    msg.textContent = `PRE-ORDER RESERVED UNDER MASK ${maskCode}. PICK UP AT THE MERCH BOOTH WITH YOUR MASK NUMBER.`;
+    msg.textContent = `PRE-ORDER RESERVED UNDER MASK ${maskCode || newCode()}. PICK UP AT THE MERCH BOOTH WITH YOUR MASK NUMBER.`;
     msg.hidden = false;
     bag.clear(); renderBag();
   });
