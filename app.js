@@ -190,12 +190,13 @@
     }
   });
 
-  /* ---------- 5. ENTRY GATE (press & hold to put mask on) ---------- */
-  const gate = $('#gate'), gateBtn = $('#gateBtn'), gateHint = $('#gateHint');
+  /* ---------- 5. ENTRY GATE (click, tap, Enter or Space — or skip) ---------- */
+  const gate = $('#gate'), gateBtn = $('#gateBtn'), gateHint = $('#gateHint'), gateSkip = $('#gateSkip');
   const bars = $('#gateBars');
   for (let i = 0; i < 12; i++) bars.appendChild(document.createElement('i'));
+  gate.dataset.ready = '1'; // tells the failsafe in index.html that the gate works
 
-  let prog = 0, holding = false, gateDone = false, lastT = 0;
+  let prog = 0, filling = false, gateDone = false, lastT = 0;
   function openGate() {
     if (gateDone) return;
     gateDone = true;
@@ -206,40 +207,48 @@
     setTimeout(() => gate.remove(), 750);
     setTimeout(glitchVtoD, 650);
   }
+  function startFill(e) {
+    if (gateDone || filling) return;
+    if (e && e.target && e.target.closest && e.target.closest('[data-sound], #gateSkip')) return;
+    filling = true;
+    gateHint.textContent = 'MASK GOING ON…';
+  }
   function gateTick(t) {
     if (gateDone) return;
-    const dt = lastT ? (t - lastT) / 1000 : 0; lastT = t;
-    prog = Math.max(0, Math.min(1, prog + (holding ? dt / 1.15 : -dt * 1.6)));
+    const dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
+    lastT = t;
+    if (filling) prog = Math.min(1, prog + dt / 0.9);   // one press fills the mask in ~1 second
     gate.style.setProperty('--p', prog.toFixed(3));
-    if (holding && !reduced) {
-      const s = prog * 10;
+    if (filling && !reduced) {
+      const s = prog * 8;
       gate.style.setProperty('--jx', rand(-s, s) + 'px');
       gate.style.setProperty('--jy', rand(-s, s) + 'px');
       if (Math.random() < 0.35) beep(90 + prog * 420, .05, 'sawtooth', .03);
-    } else {
-      gate.style.setProperty('--jx', '0px'); gate.style.setProperty('--jy', '0px');
     }
     if (prog >= 1) return openGate();
     requestAnimationFrame(gateTick);
   }
+
   let seenGate = false;
   try { seenGate = sessionStorage.getItem('msq-masked') === '1'; } catch (err) {}
-  if (seenGate) openGate(); else requestAnimationFrame(gateTick);
+  if (seenGate) openGate();
+  else {
+    requestAnimationFrame(gateTick);
+    gate.addEventListener('pointerdown', startFill);   // click or tap anywhere on the gate
+    gateBtn.addEventListener('click', startFill);
+    if (gateSkip) gateSkip.addEventListener('click', openGate);
+    try { gateBtn.focus({ preventScroll: true }); } catch (err) {}
+  }
 
-  const startHold = e => { if (e) e.preventDefault(); holding = true; gateHint.textContent = 'KEEP HOLDING...'; };
-  const stopHold = () => {
-    if (!holding || gateDone) return;
-    holding = false;
-    if (prog > 0.08 && prog < 1) gateHint.textContent = 'TOO SOON — YOUR FACE IS STILL SHOWING.';
-  };
-  gateBtn.addEventListener('pointerdown', startHold);
-  addEventListener('pointerup', stopHold);
-  addEventListener('pointercancel', stopHold);
   addEventListener('keydown', e => {
-    if (e.code === 'Space' && !gateDone && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); holding = true; }
-    if (e.key === 'Escape') closeOverlays();
+    if (!gateDone && (e.key === 'Enter' || e.code === 'Space')) {
+      const a = document.activeElement;
+      if (a && a.closest && a.closest('[data-sound], #gateSkip')) return; // let those buttons work normally
+      e.preventDefault();
+      startFill();
+    }
+    if (e.key === 'Escape') { if (!gateDone) openGate(); else closeOverlays(); }
   });
-  addEventListener('keyup', e => { if (e.code === 'Space' && !gateDone) stopHold(); });
 
   /* ---------- 6. MENU ---------- */
   const menu = $('#menu'), menuBtn = $('#menuBtn');

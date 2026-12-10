@@ -335,3 +335,60 @@
     reveals.forEach(el => rev.observe(el));
   } else reveals.forEach(el => el.classList.add('in'));
 })();
+
+/* =========================================================
+   FIX PACK — keep at the very end of fx.js
+   ========================================================= */
+(() => {
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // 1. Show the mask follower only while a mouse is actually on the page
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') document.body.classList.add('cursor-live');
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('cursor-live'));
+
+  // 2. Logo: check the actual file and decide whether it needs inverting
+  const logo = document.querySelector('img[data-slot="logo"]');
+  if (logo) {
+    const checkLogo = () => {
+      try {
+        const n = 24, c = document.createElement('canvas');
+        c.width = c.height = n;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(logo, 0, 0, n, n);
+        const d = g.getImageData(0, 0, n, n).data;
+        const lum = i => d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        const corners = [0, n - 1, n * (n - 1), n * n - 1].map(p => p * 4);
+        let invert;
+        if (corners.every(i => d[i + 3] > 200)) {
+          invert = corners.reduce((s, i) => s + lum(i), 0) / 4 > 128;      // light background → invert
+        } else {                                                            // transparent PNG → look at the mark
+          let s = 0, k = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { s += lum(i); k++; }
+          invert = k ? s / k < 128 : true;                                  // dark mark → invert
+        }
+        document.documentElement.classList.toggle('logo-on-dark', !invert);
+      } catch (err) { /* pixels unreadable (placeholder) — keep default */ }
+    };
+    if (logo.complete && logo.naturalWidth) checkLogo();
+    logo.addEventListener('load', checkLogo);
+  }
+
+  // 3. Fit the giant one-line words to the screen (real Elephant is much wider than the fallback)
+  const fitEls = $$('.hero-title, .foot-word');
+  const fitText = () => fitEls.forEach(el => {
+    el.style.fontSize = '';
+    const avail = el.clientWidth, need = el.scrollWidth;
+    if (avail && need > avail) {
+      el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * (avail / need) * 0.97).toFixed(1) + 'px';
+    }
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitText);
+  addEventListener('load', fitText);
+  let fitTimer;
+  addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitText, 150); });
+
+  // 4. Never allow sideways scrolling
+  addEventListener('scroll', () => { if (scrollX !== 0) scrollTo(0, scrollY); }, { passive: true });
+})();

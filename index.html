@@ -22,9 +22,10 @@
       <img class="gl-dim" data-slot="logo" alt="" />
       <div class="gl-fill"><img data-slot="logo" alt="" /></div>
     </div>
-    <button type="button" class="gate-btn" id="gateBtn">HOLD TO PUT YOUR MASK ON</button>
+    <button type="button" class="gate-btn" id="gateBtn">PUT YOUR MASK ON</button>
     <div class="gate-bars" id="gateBars" aria-hidden="true"></div>
-    <p class="gate-hint" id="gateHint" aria-live="polite">PRESS &amp; HOLD — OR HOLD SPACE</p>
+    <p class="gate-hint" id="gateHint" aria-live="polite">CLICK ANYWHERE · OR PRESS ENTER</p>
+    <button type="button" class="gate-skip" id="gateSkip">SKIP INTRO →</button>
     <div class="gate-foot">
       <span class="tag">19+ ONLY</span>
       <span class="tag tag-v">SOUND ON = THE ISLAND STARTS PLAYING</span>
@@ -38,6 +39,13 @@
 <!-- ================= TOP BAR ================= -->
 <header class="topbar">
   <a class="brand" href="#top" aria-label="MASQUERAVE — back to top"><img data-slot="logo" alt="MASQUERAVE" /></a>
+  <nav class="tb-nav" aria-label="Sections">
+    <a href="#timetable" data-scramble>Lineup</a>
+    <a href="#tickets" data-scramble>Tickets</a>
+    <a href="#map" data-scramble>Map &amp; Info</a>
+    <a href="#gallery" data-scramble>Gallery</a>
+    <a href="#merch" data-scramble>Merch</a>
+  </nav>
   <span class="tb-clock tb-hide" data-clock>--:--:-- KST</span>
   <div class="snd tb-hide">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -445,6 +453,20 @@
 <div id="fx" aria-hidden="true"></div>
 <div id="cursor" aria-hidden="true"></div>
 
+<script>
+  (function () {
+    function release() {
+      document.body.classList.remove('locked');
+      var g = document.getElementById('gate');
+      if (g) g.remove();
+    }
+    window.addEventListener('error', release);
+    window.addEventListener('load', function () {
+      var g = document.getElementById('gate');
+      if (g && !g.dataset.ready) release();
+    });
+  })();
+</script>
 <script src="app.js"></script>
 <script src="fx.js"></script>
 </body>
