@@ -41,14 +41,14 @@
     const { w, h, label } = SLOTS[slot] || { w: 800, h: 600, label: slot };
     const fs = Math.round(Math.min(w, h) * 0.055);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-      <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#9933FF" stroke-opacity=".28"/></pattern></defs>
-      <rect width="100%" height="100%" fill="#07060b"/><rect width="100%" height="100%" fill="url(#g)"/>
-      <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#EA43D0" stroke-width="3" stroke-dasharray="14 8"/>
-      <path d="M${w*.28} ${h*.37}Q${w*.5} ${h*.29} ${w*.72} ${h*.37}Q${w*.68} ${h*.49} ${w*.5} ${h*.45}Q${w*.32} ${h*.49} ${w*.28} ${h*.37}Z" fill="none" stroke="#73EFEB" stroke-width="3"/>
+      <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#E8E4DA" stroke-opacity=".07"/></pattern></defs>
+      <rect width="100%" height="100%" fill="#060607"/><rect width="100%" height="100%" fill="url(#g)"/>
+      <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#FF2B1C" stroke-width="2" stroke-dasharray="2 10"/>
+      <path d="M${w*.28} ${h*.37}Q${w*.5} ${h*.29} ${w*.72} ${h*.37}Q${w*.68} ${h*.49} ${w*.5} ${h*.45}Q${w*.32} ${h*.49} ${w*.28} ${h*.37}Z" fill="none" stroke="#E8E4DA" stroke-width="2"/>
       <g font-family="Impact,Arial Narrow,sans-serif" text-anchor="middle" letter-spacing="3">
-        <text x="50%" y="56%" fill="#EA43D0" font-size="${fs}">REPLACE ME</text>
-        <text x="50%" y="63%" fill="#F5F0FF" font-size="${Math.round(fs * .62)}">${label}</text>
-        <text x="50%" y="70%" fill="#86F060" font-size="${Math.round(fs * .5)}">assets/${slot}.jpg</text>
+        <text x="50%" y="56%" fill="#FF2B1C" font-size="${fs}">REPLACE ME</text>
+        <text x="50%" y="63%" fill="#E8E4DA" font-size="${Math.round(fs * .62)}">${label}</text>
+        <text x="50%" y="70%" fill="#8A877F" font-size="${Math.round(fs * .5)}">assets/${slot}.jpg</text>
       </g></svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -133,8 +133,8 @@
 
   /* ---------- 4. MASK CURSOR + GLOBAL CLICK GLITCH ---------- */
   const fx = $('#fx');
-  const COLORS = ['#EA43D0', '#9933FF', '#86F060', '#4F99FF', '#73EFEB', '#F4FA3C'];
-  const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'ANONYMOUS', 'KEEP DANCING', '01—02 MAY', 'NOT YOUR NAME'];
+  const COLORS = ['#FF2B1C', '#FF2B1C', '#E8E4DA', '#C6FF00', '#CFE3EC', '#55534E'];
+  const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'SIGNAL LOST', 'YOU WERE NEVER HERE', '01—02 MAY', 'NOT YOUR NAME'];
 
   if (finePointer && !reduced) {
     const cur = $('#cursor');
