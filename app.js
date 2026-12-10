@@ -41,14 +41,14 @@
     const { w, h, label } = SLOTS[slot] || { w: 800, h: 600, label: slot };
     const fs = Math.round(Math.min(w, h) * 0.055);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-      <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#E8E4DA" stroke-opacity=".07"/></pattern></defs>
-      <rect width="100%" height="100%" fill="#060607"/><rect width="100%" height="100%" fill="url(#g)"/>
-      <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#FF2B1C" stroke-width="2" stroke-dasharray="2 10"/>
-      <path d="M${w*.28} ${h*.37}Q${w*.5} ${h*.29} ${w*.72} ${h*.37}Q${w*.68} ${h*.49} ${w*.5} ${h*.45}Q${w*.32} ${h*.49} ${w*.28} ${h*.37}Z" fill="none" stroke="#E8E4DA" stroke-width="2"/>
+      <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#9933FF" stroke-opacity=".28"/></pattern></defs>
+      <rect width="100%" height="100%" fill="#07060b"/><rect width="100%" height="100%" fill="url(#g)"/>
+      <rect x="14" y="14" width="${w - 28}" height="${h - 28}" fill="none" stroke="#EA43D0" stroke-width="3" stroke-dasharray="14 8"/>
+      <path d="M${w*.28} ${h*.37}Q${w*.5} ${h*.29} ${w*.72} ${h*.37}Q${w*.68} ${h*.49} ${w*.5} ${h*.45}Q${w*.32} ${h*.49} ${w*.28} ${h*.37}Z" fill="none" stroke="#73EFEB" stroke-width="3"/>
       <g font-family="Impact,Arial Narrow,sans-serif" text-anchor="middle" letter-spacing="3">
-        <text x="50%" y="56%" fill="#FF2B1C" font-size="${fs}">REPLACE ME</text>
-        <text x="50%" y="63%" fill="#E8E4DA" font-size="${Math.round(fs * .62)}">${label}</text>
-        <text x="50%" y="70%" fill="#8A877F" font-size="${Math.round(fs * .5)}">assets/${slot}.jpg</text>
+        <text x="50%" y="56%" fill="#EA43D0" font-size="${fs}">REPLACE ME</text>
+        <text x="50%" y="63%" fill="#F5F0FF" font-size="${Math.round(fs * .62)}">${label}</text>
+        <text x="50%" y="70%" fill="#86F060" font-size="${Math.round(fs * .5)}">assets/${slot}.jpg</text>
       </g></svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -133,8 +133,8 @@
 
   /* ---------- 4. MASK CURSOR + GLOBAL CLICK GLITCH ---------- */
   const fx = $('#fx');
-  const COLORS = ['#FF2B1C', '#FF2B1C', '#E8E4DA', '#C6FF00', '#CFE3EC', '#55534E'];
-  const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'SIGNAL LOST', 'YOU WERE NEVER HERE', '01—02 MAY', 'NOT YOUR NAME'];
+  const COLORS = ['#EA43D0', '#9933FF', '#86F060', '#4F99FF', '#73EFEB', '#F4FA3C'];
+  const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'ANONYMOUS', 'KEEP DANCING', '01—02 MAY', 'NOT YOUR NAME'];
 
   if (finePointer && !reduced) {
     const cur = $('#cursor');
@@ -199,6 +199,7 @@
   function openGate() {
     if (gateDone) return;
     gateDone = true;
+    try { sessionStorage.setItem('msq-masked', '1'); } catch (err) {}
     gate.classList.add('open');
     document.body.classList.remove('locked');
     beep(130, .25, 'sawtooth', .09, 260);
@@ -221,7 +222,9 @@
     if (prog >= 1) return openGate();
     requestAnimationFrame(gateTick);
   }
-  requestAnimationFrame(gateTick);
+  let seenGate = false;
+  try { seenGate = sessionStorage.getItem('msq-masked') === '1'; } catch (err) {}
+  if (seenGate) openGate(); else requestAnimationFrame(gateTick);
 
   const startHold = e => { if (e) e.preventDefault(); holding = true; gateHint.textContent = 'KEEP HOLDING...'; };
   const stopHold = () => {
@@ -365,9 +368,9 @@
 
   /* ---------- 10. GUESS WHO (3 headliner teasers) ---------- */
   const TEASERS = [
-    { slot: 'teaser-ladygaga', name: 'LADY GAGA', stage: 'EDM STAGE, 22:30 — 00:00', clue: 'Sixteen Grammys. Born for the theatrics of a mask.', r: '-2deg' },
-    { slot: 'teaser-anyma',    name: 'ANYMA',     stage: 'TECHNO STAGE, 22:00 — 23:45', clue: 'Melodic techno built for giant screens and human-machine silhouettes.', r: '1.5deg' },
-    { slot: 'teaser-peggygou', name: 'PEGGY GOU', stage: 'HOUSE STAGE, 22:45 — 00:15', clue: 'Seoul-born, Berlin-forged house selector.', r: '-1.5deg' }
+    { slot: 'teaser-ladygaga', name: 'LADY GAGA', stage: 'EDM STAGE · 00:15—01:45',    clue: 'Sixteen Grammys. Born for the theatrics of a mask.', r: '-2deg' },
+    { slot: 'teaser-anyma',    name: 'ANYMA',     stage: 'TECHNO STAGE · 00:00—01:30', clue: 'Melodic techno built for giant screens and human-machine silhouettes.', r: '1.5deg' },
+    { slot: 'teaser-peggygou', name: 'PEGGY GOU', stage: 'HOUSE STAGE · 00:30—02:00',  clue: 'Seoul-born, Berlin-forged house selector.', r: '-1.5deg' }
   ];
   const teaserBox = $('#teasers');
   teaserBox.innerHTML = TEASERS.map((t, i) => `
@@ -398,15 +401,15 @@
 
   /* ---------- 11. TIMETABLE (20:00 — 02:00, 360 min = 540px -> 1.5px/min) ---------- */
   const SETS = [
-    { stage: 'techno', s: 0,   e: 110, time: '20:00 — 21:50', name: 'BORIS BREJCHA',     note: 'High-tech minimal' },
-    { stage: 'techno', s: 120, e: 225, time: '22:00 — 23:45', name: 'ANYMA ★',           note: 'Headliner, Live AV' },
-    { stage: 'techno', s: 235, e: 330, time: '23:55 — 01:30', name: 'CHARLOTTE DE WITTE',note: 'Acid / peak-time' },
-    { stage: 'edm',    s: 15,  e: 135, time: '20:15 — 22:15', name: 'MARTIN GARRIX',     note: 'Mainstage anthems' },
-    { stage: 'edm',    s: 150, e: 240, time: '22:30 — 00:00', name: 'LADY GAGA ★',       note: 'Headliner, Special set' },
-    { stage: 'edm',    s: 250, e: 345, time: '00:10 — 01:45', name: 'DAVID GUETTA',      note: 'Late-night close' },
-    { stage: 'house',  s: 30,  e: 150, time: '20:30 — 22:30', name: 'FRED AGAIN..',      note: 'Emotional club live' },
-    { stage: 'house',  s: 165, e: 255, time: '22:45 — 00:15', name: 'PEGGY GOU ★',       note: 'Headliner' },
-    { stage: 'house',  s: 265, e: 360, time: '00:25 — 02:00', name: 'CHARLI XCX',        note: 'Club brat DJ set' }
+    { stage: 'techno', s: 0,   e: 90,  time: '20:00 — 21:30', name: 'BORIS BREJCHA',      note: 'ALREADY MASKED' },
+    { stage: 'techno', s: 120, e: 210, time: '22:00 — 23:30', name: 'CHARLOTTE DE WITTE', note: '' },
+    { stage: 'techno', s: 240, e: 330, time: '00:00 — 01:30', name: 'ANYMA',              note: '' },
+    { stage: 'edm',    s: 15,  e: 105, time: '20:15 — 21:45', name: 'MARTIN GARRIX',      note: '' },
+    { stage: 'edm',    s: 135, e: 225, time: '22:15 — 23:45', name: 'DAVID GUETTA',       note: '' },
+    { stage: 'edm',    s: 255, e: 345, time: '00:15 — 01:45', name: 'LADY GAGA',          note: 'SPECIAL LIVE SET' },
+    { stage: 'house',  s: 30,  e: 120, time: '20:30 — 22:00', name: 'FRED AGAIN..',       note: '' },
+    { stage: 'house',  s: 150, e: 240, time: '22:30 — 00:00', name: 'CHARLI XCX',         note: 'SPECIAL LIVE SET' },
+    { stage: 'house',  s: 270, e: 360, time: '00:30 — 02:00', name: 'PEGGY GOU',          note: '' }
   ];
   const STAGES = [
     { id: 'techno', label: 'TECHNO STAGE', color: 'var(--mint)' },
