@@ -117,13 +117,14 @@
   }
 
   const GLYPHS = '▲◆✦✕#%@&?!*01';
-  function scramble(el) {
+  function scramble(el, text) {
+    if (text) { el.dataset.orig = text; el.textContent = text; }
     if (reduced || el.dataset.scrambling) return;
-    const orig = el.dataset.orig || el.textContent;
-    el.dataset.orig = orig;
+    el.dataset.orig = el.dataset.orig || el.textContent;
     el.dataset.scrambling = '1';
     let step = 0;
     const id = setInterval(() => {
+      const orig = el.dataset.orig; // re-read: the word can change mid-scramble
       el.textContent = [...orig].map((c, i) => (c === ' ' || i < step) ? c : pick(GLYPHS)).join('');
       if (++step > orig.length) { clearInterval(id); el.textContent = orig; delete el.dataset.scrambling; }
     }, 26);
@@ -338,6 +339,10 @@
     requestAnimationFrame(step);
   });
 
+  const syncTopbar = () => document.body.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', syncTopbar, { passive: true });
+  syncTopbar();
+
   let lastY = scrollY, skewT;
   addEventListener('scroll', () => {
     if (reduced) return;
@@ -354,8 +359,7 @@
     let idx = 0;
     el.addEventListener('click', () => {
       idx = (idx + 1) % list.length;
-      el.textContent = list[idx];
-      scramble(el);
+      scramble(el, list[idx]);
     });
   });
 
@@ -572,7 +576,7 @@
       const dx = ox + e.clientX - sx, dy = oy + e.clientY - sy;
       if (Math.hypot(dx - ox, dy - oy) > 4) moved = true;
       el.dataset.dx = dx; el.dataset.dy = dy;
-      el.style.transform = `translate(${dx}px,${dy}px) rotate(${el.style.getPropertyValue('--r') || '0deg'})`;
+      el.style.translate = `${dx}px ${dy}px`; // separate from transform/rotate, so the tilt is untouched
     });
     const end = e => {
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
@@ -580,7 +584,15 @@
       if (moved && onEnd) onEnd();
     };
     el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointercancel', e => {
+      // touch turned into a page scroll: undo the few px the card moved
+      if (el.classList.contains('dragging')) {
+        el.dataset.dx = ox; el.dataset.dy = oy;
+        el.style.translate = `${ox}px ${oy}px`;
+      }
+      moved = false;
+      end(e);
+    });
   }
   $$('#wall .note').forEach(n => makeDraggable(n));
 
@@ -626,12 +638,18 @@
     hydrateSlots(board);
     $$('.mcard', board).forEach(card => {
       makeDraggable(card);
-      $('.vote', card).addEventListener('click', () => {
+      $('.vote', card).addEventListener('click', e => {
         const m = masks.find(x => x.id === card.dataset.id);
         m.voted = !m.voted;
         m.votes += m.voted ? 1 : -1;
         beep(m.voted ? 660 : 240, .07, 'triangle', .06);
-        renderGallery();
+        // update in place so dragged cards and the shuffle order stay put
+        const btn = e.currentTarget;
+        btn.classList.toggle('on', m.voted);
+        btn.setAttribute('aria-pressed', String(m.voted));
+        btn.textContent = m.voted ? '♥ VOTED' : '♡ VOTE';
+        $('.mcard-votes', card).textContent = m.votes;
+        renderLeaders();
       });
     });
   }
@@ -644,7 +662,7 @@
   $('#sortSel').addEventListener('change', e => { galSort = e.target.value; renderGallery(); });
   $('#chaosBtn').addEventListener('click', e => {
     const chaos = board.classList.toggle('chaos');
-    $$('.mcard', board).forEach(c => { c.style.transform = ''; delete c.dataset.dx; delete c.dataset.dy; });
+    $$('.mcard', board).forEach(c => { c.style.translate = ''; delete c.dataset.dx; delete c.dataset.dy; });
     e.currentTarget.textContent = chaos ? 'TIDY UP' : 'SCATTER AGAIN';
     toast(chaos ? 'BACK TO CHAOS.' : 'SO NEAT. ARE YOU SURE YOU ARE AT A RAVE?');
   });

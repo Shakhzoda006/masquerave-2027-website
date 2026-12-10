@@ -62,7 +62,8 @@ body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;bac
   75%{transform:translate(-2px,1px);filter:invert(1)}
   100%{transform:none;filter:none;clip-path:none}
 }
-body.idle{animation:idle .45s steps(2) infinite}
+/* not on body itself: a filter there breaks position:fixed for the logo, buttons and message */
+body.idle::before,body.idle>main,body.idle>.foot{animation:idle .45s steps(2) infinite}
 body.idle::before{content:"NOBODY'S WATCHING. MOVE.";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);z-index:175;pointer-events:none;font-family:var(--f-title);font-size:clamp(28px,6vw,76px);padding:14px 26px;background:var(--pink);color:var(--black);box-shadow:8px 8px 0 var(--green),-6px -6px 0 var(--blue)}
 @keyframes idle{50%{filter:hue-rotate(90deg) contrast(1.25)}}
 
@@ -93,10 +94,13 @@ body.idle::before{content:"NOBODY'S WATCHING. MOVE.";position:fixed;left:50%;top
 .gate-sound{margin-top:4px}
 
 /* ---------- corner controls + menu ---------- */
+/* solid bar fades in once the page is scrolled, so content never runs behind the logo + buttons */
+.topbar{position:fixed;top:0;left:0;right:0;height:66px;z-index:109;background:var(--black);border-bottom:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s}
+body.scrolled .topbar{opacity:1}
 .corner{position:fixed;top:14px;z-index:110;display:flex;gap:8px;align-items:center}
-.corner-tl{left:14px}
+.corner-tl{left:14px;mix-blend-mode:screen} /* blend here, not on the img: a fixed parent isolates it */
 .corner-tr{right:14px}
-.corner-logo{height:38px;width:auto;mix-blend-mode:screen}
+.corner-logo{height:38px;width:auto}
 .chip{background:rgba(0,0,0,.85);border:1px solid var(--line);padding:8px 13px;font-family:var(--f-info);font-size:14px;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(6px)}
 .chip:hover{border-color:var(--pink);color:var(--pink)}
 .chip.on{border-color:var(--green);color:var(--green)}
@@ -274,15 +278,15 @@ body.idle::before{content:"NOBODY'S WATCHING. MOVE.";position:fixed;left:50%;top
 .map-wrap:hover .map-zoom{opacity:1}
 .legend{list-style:none;padding:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--dim)}
 .legend li{display:flex;align-items:center;gap:7px}
-.legend li::before{content:"";width:9px;height:9px;background:var(--pink);display:inline-block}
-.legend li:nth-child(2)::before{background:var(--green)}
-.legend li:nth-child(3)::before{background:var(--blue)}
-.legend li:nth-child(4)::before{background:var(--mint)}
-.legend li:nth-child(5)::before{background:var(--purple)}
-.legend li:nth-child(6)::before{background:var(--yellow)}
+.legend li::before{content:"";width:9px;height:9px;background:var(--mint);display:inline-block} /* same colors as the legend inside map.jpg */
+.legend li:nth-child(2)::before{background:var(--pink)}
+.legend li:nth-child(3)::before{background:var(--white)}
+.legend li:nth-child(4)::before{background:var(--blue)}
+.legend li:nth-child(5)::before{background:var(--green)}
+.legend li:nth-child(6)::before{background:#B4B0C8}
 
 .wall{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.note{position:relative;padding:16px 16px 18px;background:var(--bg,var(--pink));color:var(--fg,var(--black));box-shadow:5px 5px 0 rgba(255,255,255,.16);cursor:grab;user-select:none;touch-action:none;transition:box-shadow .15s}
+.note{position:relative;padding:16px 16px 18px;background:var(--bg,var(--pink));color:var(--fg,var(--black));box-shadow:5px 5px 0 rgba(255,255,255,.16);cursor:grab;user-select:none;touch-action:pan-y pinch-zoom;transition:box-shadow .15s}
 .note:active{cursor:grabbing;box-shadow:10px 14px 0 rgba(0,0,0,.7)}
 .note h3{font-family:var(--f-info);font-size:17px;letter-spacing:.06em;margin-bottom:8px;border-bottom:1.5px solid currentColor;padding-bottom:4px}
 .note ul{list-style:none;padding:0;font-size:14px;line-height:1.45;display:flex;flex-direction:column;gap:4px}
@@ -304,7 +308,7 @@ body.idle::before{content:"NOBODY'S WATCHING. MOVE.";position:fixed;left:50%;top
 
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
 .board.chaos .mcard{transform:translate(var(--ox,0),var(--oy,0)) rotate(var(--r,0deg))}
-.mcard{position:relative;background:#f3eefc;color:var(--black);padding:10px 10px 14px;box-shadow:6px 6px 0 var(--purple);cursor:grab;user-select:none;touch-action:none;transition:transform .35s cubic-bezier(.2,1.3,.4,1),box-shadow .15s}
+.mcard{position:relative;background:#f3eefc;color:var(--black);padding:10px 10px 14px;box-shadow:6px 6px 0 var(--purple);cursor:grab;user-select:none;touch-action:pan-y pinch-zoom;transition:transform .35s cubic-bezier(.2,1.3,.4,1),translate .35s cubic-bezier(.2,1.3,.4,1),box-shadow .15s}
 .mcard.dragging{transition:none;cursor:grabbing;box-shadow:14px 18px 0 var(--pink)}
 .mcard img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--black);pointer-events:none}
 .mcard-top{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
@@ -378,9 +382,11 @@ body.unmasked::after,body.unmasked::before,body.unmasked .cursor,body.unmasked .
 body.unmasked.has-cursor,body.unmasked.has-cursor *{cursor:auto!important}
 body.unmasked.has-cursor a,body.unmasked.has-cursor button,body.unmasked.has-cursor select,body.unmasked.has-cursor label,body.unmasked.has-cursor [role="button"],body.unmasked.has-cursor .teaser,body.unmasked.has-cursor .set,body.unmasked.has-cursor .mcard,body.unmasked.has-cursor .note,body.unmasked.has-cursor .tile,body.unmasked.has-cursor .check,body.unmasked.has-cursor .rules-list em{cursor:pointer!important}
 body.unmasked.has-cursor input[type=text],body.unmasked.has-cursor input[type=email]{cursor:text!important}
-body.unmasked *,body.unmasked *::before,body.unmasked *::after{font-family:Georgia,"Times New Roman",serif!important;rotate:0deg!important;transform:none!important;skew:0deg!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;clip-path:none!important;filter:none!important;mix-blend-mode:normal!important;border-radius:0!important}
+body.unmasked *,body.unmasked *::before,body.unmasked *::after{font-family:Georgia,"Times New Roman",serif!important;rotate:0deg!important;translate:none!important;transform:none!important;skew:0deg!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;clip-path:none!important;filter:none!important;mix-blend-mode:normal!important;border-radius:0!important}
 body.unmasked .section,body.unmasked .hero,body.unmasked .foot,body.unmasked .teaser,body.unmasked .item,body.unmasked .ticket-live,body.unmasked .tt-body,body.unmasked .tt-head,body.unmasked .set,body.unmasked .note,body.unmasked .mcard,body.unmasked .leader,body.unmasked .chip,body.unmasked .btn,body.unmasked .pill,body.unmasked .tile,body.unmasked .input{background:#fff!important;color:#111!important;border-color:#bbb!important}
 body.unmasked .title,body.unmasked .info,body.unmasked .kicker,body.unmasked .sec-sub,body.unmasked .flabel,body.unmasked .tl-mask,body.unmasked .price,body.unmasked .foot-big span,body.unmasked .hero-title .w2,body.unmasked .rules-list em{color:#111!important}
+body.unmasked .legend li::before{border:1px solid #bbb}
+body.unmasked .topbar{background:#fff;border-color:#bbb}
 body.unmasked .maskbar{display:none!important}
 body.unmasked .poster-lens{display:none!important}
 body.unmasked .gate-logo,body.unmasked .corner-logo{filter:invert(1)!important}
@@ -398,6 +404,9 @@ body.unmasked .gate-logo,body.unmasked .corner-logo{filter:invert(1)!important}
 @media (max-width:560px){
   .two,.wall{grid-template-columns:1fr}
   .hero-meta .hl{margin-left:0}
+  .rules-list li{line-height:1.25}
+  .rules-list em{display:inline} /* lets long phrases wrap with the full stop attached */
+  .topbar{height:58px}
   .corner-logo{height:30px}
   .chip{padding:7px 10px;font-size:12px}
 }
