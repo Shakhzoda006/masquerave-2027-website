@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="MASQUERAVE 2027 — Mask Gallery. No names, no faces." />
+  <title>Mask Gallery — MASQUERAVE 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page-gallery">
+<script>try{if(localStorage.getItem('msq-mask')==='off')document.body.classList.add('unmasked')}catch(e){}</script>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <a class="brand logo-mark" href="index.html" aria-label="MASQUERAVE — home"><img data-slot="logo" alt="MASQUERAVE" /></a>
+  <nav class="tb-nav" aria-label="Sections">
+    <a href="index.html#timetable">Lineup</a>
+    <a href="index.html#map">Map &amp; Info</a>
+    <a href="gallery.html" aria-current="page">Gallery</a>
+    <a href="index.html#merch">Merch</a>
+  </nav>
+  <button type="button" class="tb-btn" data-sound aria-pressed="false">♪ <span class="lbl">SOUND OFF</span></button>
+  <button type="button" class="tb-btn" data-mask aria-pressed="true">◐ <span class="lbl">MASK ON</span></button>
+  <button type="button" class="tb-btn" id="bagBtn"><span class="lbl">Bag</span> <span id="bagCount">0</span></button>
+  <a href="index.html#tickets" class="tb-btn tb-tickets">Tickets</a>
+  <button type="button" class="tb-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<main>
+  <section class="sec gal-page" id="gallery">
+    <a href="index.html" class="back-link">← MASQUERAVE 2027</a>
+    <header class="sec-head">
+      <span class="tag tag-p" id="galCount">0 MASKS</span>
+      <h1 class="sec-title rgb" data-rgb>Mask Gallery</h1>
+      <button type="button" class="btn btn-sm btn-pink sec-action" id="uploadBtn">+ Upload your mask</button>
+    </header>
+    <p class="sec-sub">No names, no faces — just what you chose to wear.</p>
+    <div class="gal-controls">
+      <div class="pills" id="catPills">
+        <button type="button" class="pill on" data-cat="ALL">ALL</button>
+        <button type="button" class="pill" data-cat="MOST CREATIVE">MOST CREATIVE</button>
+        <button type="button" class="pill" data-cat="BEST HANDMADE">BEST HANDMADE</button>
+        <button type="button" class="pill" data-cat="BEST ALTER EGO">BEST ALTER EGO</button>
+      </div>
+      <select class="sel" id="sortSel" aria-label="Sort masks">
+        <option value="votes" selected>SORT: MOST VOTED</option>
+        <option value="new">SORT: NEWEST</option>
+        <option value="shuffle">SORT: SHUFFLE</option>
+      </select>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="more-wrap"><button type="button" class="btn btn-lg" id="moreBtn" hidden>Load more</button></div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="foot">
+  <div class="logo-rgb foot-logo" data-rgb role="img" aria-label="MASQUERAVE">
+    <span class="lr lr-m logo-lockup"><img data-slot="logo" alt="" /></span>
+    <span class="lr lr-c logo-lockup"><img data-slot="logo" alt="" /></span>
+    <span class="lr lr-w logo-lockup"><img data-slot="logo" alt="" /></span>
+  </div>
+  <div class="foot-grid">
+    <div><span class="label">WHEN</span><p>May 01, 20:00 —<br />May 02, 02:00 · Doors 18:00</p></div>
+    <div><span class="label">WHERE</span><p>Nami Island, Gapyeong<br />Last ferry 03:30</p></div>
+    <div><span class="label">CONTACT</span><p>info@masquerave.kr<br />+82 33-000-2027</p></div>
+    <div><span class="label">DOORS IN</span><p><b data-countdown>—</b><br /><span data-clock>--:--:-- KST</span></p></div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2027 MASQUERAVE</span>
+    <span>19+ · No faces · No names</span>
+    <a href="index.html">Back to main page ↑</a>
+  </div>
+</footer>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="overlay menu" id="menu" hidden>
+  <div class="menu-inner">
+    <div class="menu-top">
+      <span class="logo-mark menu-logo" aria-hidden="true"><img data-slot="logo" alt="" /></span>
+      <button type="button" class="tb-btn" id="menuClose">Close ✕</button>
+    </div>
+    <nav class="menu-links" aria-label="Main">
+      <a href="index.html#rules">Rules</a>
+      <a href="index.html#guess">Guess Who</a>
+      <a href="index.html#timetable">Timetable</a>
+      <a href="index.html#tickets">Tickets</a>
+      <a href="index.html#map">Map &amp; Info</a>
+      <a href="gallery.html">Mask Gallery</a>
+      <a href="index.html#merch">Merch</a>
+    </nav>
+    <div class="menu-foot"><span class="tag" data-clock>--:--:-- KST</span><span class="tag tag-p">19+ · No faces · No names</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="uploadOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="upTitle">
+  <div class="modal">
+    <div class="modal-head"><h3 id="upTitle">Upload Your Mask</h3><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+    <form id="uploadForm" class="modal-form">
+      <label class="check"><input type="checkbox" id="autoMask" checked /><span>Auto-glitch my photo (poster colors + glitch across the eyes)</span></label>
+      <div class="field"><label class="label" for="upFile">PHOTO</label><input class="input" id="upFile" type="file" accept="image/*" required /></div>
+      <img id="upPreview" class="up-preview" alt="Upload preview" hidden />
+      <div class="field">
+        <label class="label" for="upCat">CATEGORY</label>
+        <select class="input" id="upCat">
+          <option value="MOST CREATIVE">MOST CREATIVE</option>
+          <option value="BEST HANDMADE">BEST HANDMADE</option>
+          <option value="BEST ALTER EGO">BEST ALTER EGO</option>
+        </select>
+      </div>
+      <p class="demo-note">Demo only — uploads stay in this browser tab.</p>
+      <button type="submit" class="btn btn-pink">POST ANONYMOUSLY</button>
+    </form>
+  </div>
+</div>
+
+<div class="overlay drawer" id="bagOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bagTitle">
+  <aside class="drawer-panel">
+    <div class="modal-head"><h3 id="bagTitle">Order Bag</h3><button type="button" class="x" data-close aria-label="Close">✕</button></div>
+    <div class="bag-items" id="bagItems"></div>
+    <div class="bag-total"><span class="label">TOTAL</span><strong id="bagTotal">₩0</strong></div>
+    <button type="button" class="btn btn-pink" id="checkout">PLACE PRE-ORDER</button>
+    <p class="bag-msg" id="bagMsg" hidden></p>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
+
+<script src="data/gallery.js"></script>
+<script src="data/merch.js"></script>
+<script src="app.js"></script>
+<script src="fx.js"></script>
+</body>
+</html>

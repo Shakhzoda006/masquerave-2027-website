@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
-  <meta name="description" content="MASQUERAVE 2027 — a traditional Western masquerade reimagined through electronic music. May 01–02, 2027, Nami Island. No faces. No names." />
+  <meta name="description" content="MASQUERAVE 2027 — a masquerade reimagined through electronic music. May 01, 20:00 — May 02, 02:00 · Nami Island. No faces. No names." />
   <title>MASQUERAVE 2027 — Nami Island</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,23 +13,21 @@
   <noscript><style>.gate{display:none!important}body.locked{overflow:auto!important}</style></noscript>
 </head>
 <body class="locked">
+<script>try{if(localStorage.getItem('msq-mask')==='off')document.body.classList.add('unmasked')}catch(e){}</script>
 
-<!-- ================= ENTRY GATE (press & hold) ================= -->
+<!-- ================= ENTRY GATE ================= -->
 <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Entry">
   <div class="gate-inner">
-    <div class="gate-log" id="gateLog" aria-hidden="true"></div>
     <div class="gate-logo" aria-hidden="true">
-      <img class="gl-dim" data-slot="logo" alt="" />
-      <div class="gl-fill"><img data-slot="logo" alt="" /></div>
+      <span class="logo-lockup gl-dim"><img data-slot="logo" alt="" /></span>
+      <span class="logo-lockup gl-fill"><img data-slot="logo" alt="" /></span>
     </div>
-    <button type="button" class="gate-btn" id="gateBtn">PUT YOUR MASK ON</button>
+    <button type="button" class="gate-btn" id="gateBtn">Put your mask on</button>
     <div class="gate-bars" id="gateBars" aria-hidden="true"></div>
-    <p class="gate-hint" id="gateHint" aria-live="polite">CLICK ANYWHERE · OR PRESS ENTER</p>
-    <button type="button" class="gate-skip" id="gateSkip">SKIP INTRO →</button>
+    <p class="gate-hint" id="gateHint" aria-live="polite">MAY 01—02 2027 · NAMI ISLAND · 19+</p>
     <div class="gate-foot">
-      <span class="tag">19+ ONLY</span>
-      <span class="tag tag-v">SOUND ON = THE ISLAND STARTS PLAYING</span>
-      <button type="button" class="tb-btn" data-sound aria-pressed="false">♪ SOUND OFF</button>
+      <button type="button" class="gate-link" data-sound aria-pressed="false">♪ SOUND OFF</button>
+      <button type="button" class="gate-link" id="gateSkip">Skip intro →</button>
     </div>
   </div>
 </div>
@@ -38,71 +36,44 @@
 
 <!-- ================= TOP BAR ================= -->
 <header class="topbar">
-  <a class="brand" href="#top" aria-label="MASQUERAVE — back to top"><img data-slot="logo" alt="MASQUERAVE" /></a>
+  <a class="brand logo-mark" href="#top" aria-label="MASQUERAVE — back to top"><img data-slot="logo" alt="MASQUERAVE" /></a>
   <nav class="tb-nav" aria-label="Sections">
-    <a href="#timetable" data-scramble>Lineup</a>
-    <a href="#tickets" data-scramble>Tickets</a>
-    <a href="#map" data-scramble>Map &amp; Info</a>
-    <a href="#gallery" data-scramble>Gallery</a>
-    <a href="#merch" data-scramble>Merch</a>
+    <a href="#timetable">Lineup</a>
+    <a href="#map">Map &amp; Info</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="#merch">Merch</a>
   </nav>
-  <span class="tb-clock tb-hide" data-clock>--:--:-- KST</span>
-  <div class="snd tb-hide">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <button type="button" class="tb-btn" data-sound aria-pressed="false">♪ SOUND OFF</button>
-  </div>
-  <button type="button" class="tb-btn" id="unmaskBtn" title="Calm mode: pause all effects">◐ MASK OFF</button>
-  <button type="button" class="tb-btn" id="bagBtn">BAG <span id="bagCount">0</span></button>
-  <button type="button" class="tb-btn tb-menu" id="menuBtn" aria-expanded="false" aria-controls="menu" data-scramble>MENU</button>
+  <button type="button" class="tb-btn" data-sound aria-pressed="false">♪ <span class="lbl">SOUND OFF</span></button>
+  <button type="button" class="tb-btn" data-mask aria-pressed="true">◐ <span class="lbl">MASK ON</span></button>
+  <button type="button" class="tb-btn" id="bagBtn"><span class="lbl">Bag</span> <span id="bagCount">0</span></button>
+  <a href="#tickets" class="tb-btn tb-tickets">Tickets</a>
+  <button type="button" class="tb-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 
 <main>
 
-  <!-- ================= HERO ================= -->
+  <!-- ================= HERO (one full screen) ================= -->
   <section class="hero" id="top">
-    <div class="meta-box">
-      <span>MASQUERAVE 2027 — NAMI ISLAND</span>
-      <span>SAT 05.01.2027 · 20:00—02:00 · DOORS 18:00 · 19+</span>
-    </div>
-
-    <div class="hero-grid">
-      <div class="hero-left">
-        <div class="logo-rgb" data-rgb role="img" aria-label="MASQUERAVE logo">
-          <span class="lr lr-m"><img data-slot="logo" alt="" /></span>
-          <span class="lr lr-c"><img data-slot="logo" alt="" /></span>
-          <span class="lr lr-w"><img data-slot="logo" alt="" /></span>
-        </div>
-        <p class="lead">A traditional Western masquerade reimagined through electronic music, DJ culture, and contemporary nightlife.</p>
-        <div class="hero-tags">
-          <span class="tag tag-m">TECHNO STAGE</span><span class="tag tag-p">EDM STAGE</span><span class="tag tag-g">HOUSE STAGE</span><span class="tag">0 FACES · 0 NAMES</span>
-        </div>
+    <figure class="hero-bg" id="poster" aria-hidden="true">
+      <img data-slot="poster" alt="" />
+      <div class="poster-lens"><img data-slot="poster" alt="" /></div>
+    </figure>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="hero-date">May 01—02, 2027 · Nami Island · 19+</p>
+      <h1 class="hero-title rgb" id="heroTitle" data-rgb aria-label="MASQUERAVE"><span class="w">MASQUE</span><span class="w">RAVE</span></h1>
+      <div class="hero-row">
         <div class="cta">
-          <a href="#tickets" class="btn btn-pink" data-scramble>RESERVE YOUR MASK →</a>
-          <a href="#gallery" class="btn" data-scramble>MASK GALLERY</a>
+          <a href="#tickets" class="btn btn-pink btn-lg" data-scramble>Reserve tickets →</a>
+          <a href="gallery.html" class="btn btn-lg" data-scramble>Mask gallery</a>
         </div>
-        <div class="count"><span class="tag tag-v">DOORS IN</span><b data-countdown>—</b></div>
-      </div>
-
-      <div class="poster-wrap">
-        <figure class="poster" id="poster">
-          <img data-slot="poster" alt="MASQUERAVE poster — May 01–02 2027, Nami Island" />
-          <div class="poster-lens" aria-hidden="true"><img data-slot="poster" alt="" /></div>
-        </figure>
-        <p class="poster-cap"><span class="tag">FIG.01 — OFFICIAL POSTER</span><span class="cap-hint">HOVER: LOOK THROUGH THE MASK</span></p>
+        <p class="count"><span class="tag tag-v">DOORS IN</span><b data-countdown>—</b></p>
       </div>
     </div>
-
-    <h1 class="hero-title rgb" id="heroTitle" data-rgb aria-label="MASQUERAVE"><span class="w">MASQUE</span><span class="w">RAVE</span></h1>
   </section>
 
-  <!-- crossing tapes -->
-  <div class="tapes" aria-hidden="true">
-    <div class="marquee tape tape-a" data-dir="-1">
-      <div class="marquee-track"><span>NO FACES</span><i>✕</i><span>NO NAMES</span><i>✕</i><span>SAT 05.01.2027</span><i>✕</i><span>NAMI ISLAND</span><i>✕</i><span>DOORS 18:00</span><i>✕</i><span>19+</span><i>✕</i><span>LAST FERRY 03:30</span><i>✕</i></div>
-    </div>
-    <div class="marquee tape tape-b" data-dir="1">
-      <div class="marquee-track"><span>TECHNO</span><i>/</i><span>EDM</span><i>/</i><span>HOUSE</span><i>/</i><span>ALREADY MASKED?</span><i>/</i><span>WHO ARE YOU TONIGHT?</span><i>/</i></div>
-    </div>
+  <div class="tape marquee" data-dir="-1" aria-hidden="true">
+    <div class="marquee-track"><span>No faces</span><i>✕</i><span>No names</span><i>✕</i><span>Techno · EDM · House</span><i>✕</i><span>Nami Island</span><i>✕</i><span>Last ferry 03:30</span><i>✕</i></div>
   </div>
 
   <!-- ================= 01 RULES ================= -->
@@ -110,24 +81,14 @@
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">01</span>
       <h2 class="sec-title rgb" data-rgb>Rules of the Night</h2>
-      <p class="sec-sub">Click the pink words. They don't stay the same.</p>
     </header>
-    <div class="rules-layout">
-      <ol class="rules">
-        <li><span class="tag n">01</span><p>Wear a <b class="swap" data-swap="MASK|VEIL|SECOND FACE|BEAUTIFUL LIE">MASK</b>. Faces stay on the ferry.</p></li>
-        <li><span class="tag n">02</span><p>Leave your <b class="swap" data-swap="NAME|JOB|EX|GROUP CHAT">NAME</b> at the gate. Tonight you are a number.</p></li>
-        <li><span class="tag n">03</span><p>Dance until <b class="swap" data-swap="02:00|YOUR LEGS GIVE UP|THE LAST FERRY|YOU FORGET WHO YOU ARE">02:00</b>.</p></li>
-        <li><span class="tag n">04</span><p>What happens behind the mask <b class="swap" data-swap="STAYS THERE|NEVER HAPPENED|IS NOBODY'S BUSINESS">STAYS THERE</b>.</p></li>
-      </ol>
-      <aside class="checklist" id="checklist">
-        <div class="meta-box"><span>ENTRY CHECKLIST</span><span>TAP WHAT YOU'VE GOT</span></div>
-        <button type="button" class="chk" aria-pressed="false">A mask — any kind</button>
-        <button type="button" class="chk" aria-pressed="false">19+ photo ID</button>
-        <button type="button" class="chk" aria-pressed="false">Ticket or wristband</button>
-        <button type="button" class="chk" aria-pressed="false">A way home — last ferry 03:30</button>
-        <p class="chk-status" id="chkStatus" aria-live="polite">0 / 4 — NOT READY YET</p>
-      </aside>
-    </div>
+    <p class="intro">A traditional Western masquerade reimagined through electronic music, DJ culture and contemporary nightlife.</p>
+    <ol class="rules">
+      <li><span class="tag n">01</span><p>Wear a <b class="swap" data-swap="MASK|VEIL|SECOND FACE|BEAUTIFUL LIE">MASK</b>. Faces stay on the ferry.</p></li>
+      <li><span class="tag n">02</span><p>Leave your <b class="swap" data-swap="NAME|JOB|EX|GROUP CHAT">NAME</b> at the gate. Tonight you are a number.</p></li>
+      <li><span class="tag n">03</span><p>Dance until <b class="swap" data-swap="02:00|YOUR LEGS GIVE UP|THE LAST FERRY|YOU FORGET WHO YOU ARE">02:00</b>.</p></li>
+      <li><span class="tag n">04</span><p>What happens behind the mask <b class="swap" data-swap="STAYS THERE|NEVER HAPPENED|IS NOBODY'S BUSINESS">STAYS THERE</b>.</p></li>
+    </ol>
   </section>
 
   <!-- ================= 02 GUESS WHO ================= -->
@@ -135,8 +96,8 @@
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">02</span>
       <h2 class="sec-title rgb" data-rgb>Guess Who</h2>
-      <p class="sec-sub">Three headliners. Zero faces. Tap a card to tear the mask off.</p>
     </header>
+    <p class="sec-sub">Three headliners. No faces.</p>
     <div class="teasers" id="teasers"></div>
   </section>
 
@@ -144,68 +105,40 @@
   <section class="sec" id="timetable">
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">03</span>
-      <h2 class="sec-title rgb" data-rgb>Running Order</h2>
-      <p class="sec-sub">SAT 05.01.2027 · 20:00—02:00 · Names stay masked until you say so. Click sets to build your night.</p>
+      <h2 class="sec-title rgb" data-rgb>Timetable</h2>
+      <button type="button" class="btn btn-sm btn-pink sec-action" id="namesBtn" aria-pressed="false">UNMASK ALL</button>
     </header>
-    <div class="tt-controls">
-      <div class="pills" id="stagePills">
-        <button type="button" class="pill on" data-stage="all">ALL STAGES</button>
-        <button type="button" class="pill" data-stage="techno">TECHNO</button>
-        <button type="button" class="pill" data-stage="edm">EDM</button>
-        <button type="button" class="pill" data-stage="house">HOUSE</button>
-      </div>
-      <button type="button" class="btn btn-sm btn-pink" id="namesBtn" aria-pressed="false">UNMASK ALL</button>
-    </div>
-    <div class="tt-wrap">
-      <div class="tt" id="ttBody"></div>
-      <div class="tt-vert rgb" data-rgb aria-hidden="true">Timetable</div>
-    </div>
-    <aside class="mynight" aria-live="polite">
-      <div class="mn-head">
-        <span class="tag tag-v">MY NIGHT</span>
-        <span class="mn-count" id="mnCount">0 SETS</span>
-        <button type="button" class="btn btn-sm" id="mnClear">CLEAR</button>
-      </div>
-      <ol class="mn-list" id="mnList"></ol>
-      <p class="hint" id="mnHint">Click any set in the grid to add it. Clashes light up yellow.</p>
-    </aside>
+    <div class="tt" id="ttBody"></div>
   </section>
 
   <!-- ================= 04 TICKETS ================= -->
   <section class="sec" id="tickets">
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">04</span>
-      <h2 class="sec-title rgb" data-rgb>Early Access</h2>
-      <p class="sec-sub">Early registration rate — prices rise closer to the night. Your mask number is the only name we use.</p>
+      <h2 class="sec-title rgb" data-rgb>Tickets</h2>
     </header>
+    <p class="sec-sub">Early registration rate — prices rise closer to the night.</p>
 
     <div class="tix">
-      <form class="tix-form" id="tixForm">
+      <form class="tix-form" id="tixForm" data-price="89000">
         <div class="mask-id">
           <div><span class="label">YOUR MASK NUMBER</span><strong id="maskNum">#0000</strong></div>
           <button type="button" class="btn btn-sm" id="reroll">↻ REROLL</button>
         </div>
 
-        <fieldset>
-          <legend class="label">PASS</legend>
-          <div class="tiles">
-            <label class="tile"><input type="radio" name="pass" value="1-DAY PASS" data-price="89000" checked /><span class="tile-k">1-DAY PASS</span><span class="tile-v">₩89,000</span><span class="tile-sub">One night</span></label>
-            <label class="tile"><input type="radio" name="pass" value="2-DAY PASS" data-price="149000" /><span class="tile-k">2-DAY PASS</span><span class="tile-v">₩149,000</span><span class="tile-sub">Both nights · May 01 + 02</span></label>
+        <div class="admission">
+          <div>
+            <span class="label">GENERAL ADMISSION</span>
+            <strong>₩89,000</strong>
+            <span class="admission-when">May 01, 20:00 — May 02, 02:00 · Nami Island · 19+</span>
           </div>
-        </fieldset>
-
-        <fieldset id="nightField">
-          <legend class="label">NIGHT</legend>
-          <div class="tiles">
-            <label class="tile"><input type="radio" name="night" value="MAY 01" checked /><span class="tile-k">SAT · MAY 01</span><span class="tile-sub">Night one</span></label>
-            <label class="tile"><input type="radio" name="night" value="MAY 02" /><span class="tile-k">SUN · MAY 02</span><span class="tile-sub">Night two</span></label>
-          </div>
-        </fieldset>
+          <span class="tag tag-y">EARLY RATE</span>
+        </div>
 
         <fieldset>
           <legend class="label">DELIVERY</legend>
           <div class="tiles">
-            <label class="tile"><input type="radio" name="delivery" value="MAILED PAPER TICKET" checked /><span class="tile-k">MAILED PAPER TICKET</span><span class="tile-sub">Printed, posted, collectible</span></label>
+            <label class="tile"><input type="radio" name="delivery" value="MAILED PAPER TICKET" checked /><span class="tile-k">MAILED PAPER TICKET</span><span class="tile-sub">Printed and posted</span></label>
             <label class="tile"><input type="radio" name="delivery" value="ONSITE WRISTBAND" /><span class="tile-k">ONSITE WRISTBAND</span><span class="tile-sub">Pick up at the gate with ID</span></label>
           </div>
         </fieldset>
@@ -222,12 +155,12 @@
             <span class="label">QUANTITY (MAX 8)</span>
             <div class="qty"><button type="button" id="qtyMinus" aria-label="Fewer tickets">−</button><output id="qtyOut">1</output><button type="button" id="qtyPlus" aria-label="More tickets">+</button></div>
           </div>
-          <label class="check"><input type="checkbox" required /><span>I'm 19+ and will bring ID and a mask. No minors.</span></label>
+          <label class="check"><input type="checkbox" required /><span>I'm 19+ and will bring ID and a mask.</span></label>
         </div>
 
         <div class="tix-total">
           <div><span class="label">TOTAL</span><strong id="total">₩89,000</strong></div>
-          <button type="submit" class="btn btn-pink">RESERVE →</button>
+          <button type="submit" class="btn btn-pink btn-lg">Reserve →</button>
         </div>
 
         <div class="tix-done" id="tixDone" hidden>
@@ -240,118 +173,82 @@
       </form>
 
       <div class="ticket-stage">
-        <div class="ticket" id="ticketLive">
-          <div class="ticket-head"><span class="tag">ADMIT ONE MASK</span><span class="tag tag-p" id="tMask">#0000</span></div>
-          <div class="ticket-logo"><img data-slot="logo" alt="" /></div>
-          <div class="ticket-title rgb">MASQUERAVE</div>
-          <p class="ticket-loc">MAY 01—02, 2027 · NAMI ISLAND · DOORS 18:00</p>
-          <dl class="ticket-grid">
-            <div><dt>PASS</dt><dd id="tPass">1-DAY PASS</dd></div>
-            <div><dt>NIGHT</dt><dd id="tNight">MAY 01</dd></div>
-            <div><dt>DELIVERY</dt><dd id="tDelivery">MAILED PAPER TICKET</dd></div>
-            <div><dt>QTY</dt><dd id="tQty">1</dd></div>
-            <div><dt>GUEST</dt><dd id="tGuest">██████</dd></div>
-            <div><dt>TOTAL</dt><dd id="tTotal">₩89,000</dd></div>
-          </dl>
-          <div class="ticket-foot"><div class="barcode"></div><div class="ticket-tags"><span class="tag">19+</span><span class="tag tag-p">MASK REQUIRED</span></div></div>
-        </div>
-        <p class="hint">Move over the ticket — it tilts. Your name stays redacted.</p>
+        <figure class="ticket-art" id="ticketLive">
+          <img class="tk-dark" data-slot="ticket-dark" alt="MASQUERAVE 2027 ticket — night version" />
+          <img class="tk-light" data-slot="ticket-light" alt="MASQUERAVE 2027 ticket — light version" />
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- ================= 05 MAP & FLYERS ================= -->
+  <!-- ================= 05 MAP & INFO ================= -->
   <section class="sec" id="map">
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">05</span>
-      <h2 class="sec-title rgb" data-rgb>Map &amp; Survival</h2>
-      <p class="sec-sub">Nami Island grounds, transit and emergency contacts. Hover the map to zoom. The flyers are taped loose — drag them.</p>
+      <h2 class="sec-title rgb" data-rgb>Map &amp; Info</h2>
     </header>
     <div class="map-layout">
       <div class="map-frame">
         <div class="map-wrap" id="mapWrap">
-          <img data-slot="map" alt="MASQUERAVE festival map of Nami Island" />
-          <div class="map-zoom" id="mapZoom" aria-hidden="true"></div>
+          <img data-slot="map" alt="Festival map of Nami Island: entrance, EDM, Techno and House stages, first aid, info, water, WC and ferry dock" />
         </div>
-        <div class="map-cap"><span class="tag">FIG.02 — SITE PLAN</span><span class="cap-hint">37.79°N 127.52°E</span></div>
       </div>
 
-      <div class="wall" id="wall">
-        <article class="note n-pink" style="--r:-3deg">
-          <span class="note-k">IF SOMETHING GOES WRONG</span>
-          <h3>Emergency</h3>
-          <ul>
-            <li><span>POLICE</span><b>112</b></li>
-            <li><span>FIRE &amp; AMBULANCE</span><b>119</b></li>
-            <li><span>KOREA TRAVEL HELPLINE</span><b>1330</b></li>
-          </ul>
-          <p>Medical tent: next to the EDM stage. First aid, water, rest area.</p>
+      <div class="info">
+        <article class="info-block" style="--c:var(--pink)">
+          <span class="tag">Emergency</span>
+          <dl>
+            <div><dt>Police</dt><dd>112</dd></div>
+            <div><dt>Fire &amp; ambulance</dt><dd>119</dd></div>
+            <div><dt>Korea Travel Helpline</dt><dd>1330</dd></div>
+          </dl>
+          <p>Medical tent next to the EDM stage — first aid, water, rest area.</p>
         </article>
-        <article class="note n-mint" style="--r:2.5deg">
-          <span class="note-k">FESTIVAL HQ</span>
-          <h3>Info Desk &amp; Safe Zone</h3>
-          <ul>
-            <li><span>INFO DESK</span><b>+82 33-000-2027</b></li>
-            <li><span>OPEN</span><b>17:00—03:00</b></li>
-            <li><span>EMAIL</span><b>info@masquerave.kr</b></li>
-          </ul>
+        <article class="info-block" style="--c:var(--mint)">
+          <span class="tag">Info desk &amp; safe zone</span>
+          <dl>
+            <div><dt>Info desk</dt><dd>+82 33-000-2027</dd></div>
+            <div><dt>Open</dt><dd>17:00—03:00</dd></div>
+            <div><dt>Email</dt><dd>info@masquerave.kr</dd></div>
+          </dl>
           <p>Safe zone next to the Info Desk — or find any staff member in a neon green vest.</p>
         </article>
-        <article class="note n-green" style="--r:-1.5deg">
-          <span class="note-k">GETTING HOME</span>
-          <h3 class="big">Last Ferry 03:30</h3>
-          <p>Shuttle buses every 20 min from Gapyeong Wharf. Plan your way back before the last track.</p>
+        <article class="info-block" style="--c:var(--green)">
+          <span class="tag">Getting home</span>
+          <strong class="info-big">Last ferry 03:30</strong>
+          <p>Shuttle buses every 20 min from Gapyeong Wharf.</p>
         </article>
-        <article class="note n-white" style="--r:3deg">
-          <span class="note-k">LOST &amp; FOUND</span>
-          <h3>Lost Something?</h3>
+        <article class="info-block info-plain">
+          <span class="tag">Lost &amp; found</span>
           <p>Info Desk near the Main Gate. Items held until May 08, 2027.</p>
         </article>
-        <article class="note n-purple" style="--r:-2deg">
-          <span class="note-k">AT THE GATE</span>
-          <h3>19+ · ID · Mask</h3>
-          <p>No ID, no entry. No mask, no entry. No exceptions.</p>
+        <article class="info-block info-purple" style="--c:var(--purple)">
+          <span class="tag">Entry</span>
+          <p>19+ photo ID and a mask. No ID or no mask, no entry.</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- ================= 06 GALLERY ================= -->
+  <!-- ================= 06 GALLERY (preview) ================= -->
   <section class="sec" id="gallery">
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">06</span>
       <h2 class="sec-title rgb" data-rgb>Mask Gallery</h2>
-      <p class="sec-sub">No names, no faces — just what you chose to wear. Drag them around. Vote anonymously.</p>
+      <a href="gallery.html?upload=1" class="btn btn-sm btn-pink sec-action">+ Upload yours</a>
     </header>
-    <div class="leaders" id="leaders"></div>
-    <div class="gal-controls">
-      <div class="pills" id="catPills">
-        <button type="button" class="pill on" data-cat="ALL">ALL</button>
-        <button type="button" class="pill" data-cat="MOST CREATIVE">MOST CREATIVE</button>
-        <button type="button" class="pill" data-cat="BEST HANDMADE">BEST HANDMADE</button>
-        <button type="button" class="pill" data-cat="BEST ALTER EGO">BEST ALTER EGO</button>
-      </div>
-      <div class="gal-actions">
-        <select class="sel" id="sortSel" aria-label="Sort masks">
-          <option value="votes" selected>SORT: MOST VOTED</option>
-          <option value="new">SORT: NEWEST</option>
-          <option value="shuffle">SORT: SHUFFLE</option>
-        </select>
-        <button type="button" class="btn btn-sm" id="chaosBtn">TIDY UP</button>
-        <button type="button" class="btn btn-sm btn-pink" id="uploadBtn">+ UPLOAD YOUR MASK</button>
-      </div>
-    </div>
-    <div class="board chaos" id="board"></div>
-    <p class="hint">Hover a card for true color. Uploads stay in your browser — demo only.</p>
+    <p class="sec-sub">No names, no faces — just what you chose to wear.</p>
+    <div class="board" id="board" data-preview="8"></div>
+    <div class="more-wrap"><a href="gallery.html" class="btn btn-lg">See more →</a></div>
   </section>
 
   <!-- ================= 07 MERCH ================= -->
   <section class="sec" id="merch">
     <header class="sec-head" data-reveal>
       <span class="tag tag-p">07</span>
-      <h2 class="sec-title rgb" data-rgb>Merch &amp; Relics</h2>
-      <p class="sec-sub">Pre-order online, pick up with your mask number. Some things only exist at the booth.</p>
+      <h2 class="sec-title rgb" data-rgb>Merch</h2>
     </header>
+    <p class="sec-sub">Pre-order online, pick up at the booth with your mask number.</p>
     <div class="gal-controls">
       <div class="pills" id="merchPills">
         <button type="button" class="pill on" data-where="all">ALL</button>
@@ -366,72 +263,53 @@
 
 <!-- ================= FOOTER ================= -->
 <footer class="foot">
-  <div class="foot-top">
-    <div class="meta-box">
-      <span>MASQUERAVE 2027 — NAMI ISLAND</span>
-      <span>MAY 01—02 · 20:00—02:00 · DOORS 18:00 · 19+</span>
-      <span>info@masquerave.kr · +82 33-000-2027</span>
-    </div>
-    <div class="foot-hud">
-      <p>LOCAL TIME <b data-clock>--:--:-- KST</b></p>
-      <p>TODAY <b data-date>----.--.--</b></p>
-      <p>DOORS IN <b data-countdown>—</b></p>
-    </div>
+  <div class="logo-rgb foot-logo" data-rgb role="img" aria-label="MASQUERAVE">
+    <span class="lr lr-m logo-lockup"><img data-slot="logo" alt="" /></span>
+    <span class="lr lr-c logo-lockup"><img data-slot="logo" alt="" /></span>
+    <span class="lr lr-w logo-lockup"><img data-slot="logo" alt="" /></span>
   </div>
-  <div class="foot-word rgb" data-rgb aria-hidden="true">Masquerave</div>
+  <div class="foot-grid">
+    <div><span class="label">WHEN</span><p>May 01, 20:00 —<br />May 02, 02:00 · Doors 18:00</p></div>
+    <div><span class="label">WHERE</span><p>Nami Island, Gapyeong<br />Last ferry 03:30</p></div>
+    <div><span class="label">CONTACT</span><p>info@masquerave.kr<br />+82 33-000-2027</p></div>
+    <div><span class="label">DOORS IN</span><p><b data-countdown>—</b><br /><span data-clock>--:--:-- KST</span></p></div>
+  </div>
   <div class="foot-bot">
-    <span class="tag">© 2027 MASQUERAVE — TEAM A</span>
-    <span class="tag tag-p">NO FACES · NO NAMES</span>
-    <a href="#top" class="tb-btn" data-scramble>BACK TO TOP ↑</a>
+    <span>© 2027 MASQUERAVE</span>
+    <span>19+ · No faces · No names</span>
+    <a href="#top">Back to top ↑</a>
   </div>
 </footer>
 
 <!-- ================= OVERLAYS ================= -->
 <div class="overlay menu" id="menu" hidden>
   <div class="menu-inner">
-    <div class="menu-top"><span class="tag">WHERE TO?</span><button type="button" class="tb-btn" id="menuClose">CLOSE ✕</button></div>
+    <div class="menu-top">
+      <span class="logo-mark menu-logo" aria-hidden="true"><img data-slot="logo" alt="" /></span>
+      <button type="button" class="tb-btn" id="menuClose">Close ✕</button>
+    </div>
     <nav class="menu-links" aria-label="Main">
       <a href="#rules">Rules</a>
       <a href="#guess">Guess Who</a>
-      <a href="#timetable">Running Order</a>
+      <a href="#timetable">Timetable</a>
       <a href="#tickets">Tickets</a>
-      <a href="#map">Map &amp; Survival</a>
-      <a href="#gallery">Mask Gallery</a>
+      <a href="#map">Map &amp; Info</a>
+      <a href="gallery.html">Mask Gallery</a>
       <a href="#merch">Merch</a>
     </nav>
-    <div class="menu-foot"><span class="tag">MAY 01—02 2027 · NAMI ISLAND</span><span class="tag tag-v" data-clock>--:--:-- KST</span></div>
+    <div class="menu-foot"><span class="tag" data-clock>--:--:-- KST</span><span class="tag tag-p">19+ · No faces · No names</span></div>
   </div>
 </div>
 
 <div class="overlay" id="ticketView" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle">
   <div class="modal modal-wide">
     <div class="modal-head"><h3 id="tvTitle">Your Ticket</h3><button type="button" class="x" data-close aria-label="Close">✕</button></div>
-    <img class="tv-img" data-slot="ticket-final" alt="MASQUERAVE 2027 ticket" />
+    <img class="tv-img tk-dark" data-slot="ticket-dark" alt="MASQUERAVE 2027 ticket — night version" />
+    <img class="tv-img tk-light" data-slot="ticket-light" alt="MASQUERAVE 2027 ticket — light version" />
     <div class="tv-actions">
       <a class="btn btn-sm" id="tvDownload" href="#">DOWNLOAD</a>
       <button type="button" class="btn btn-sm btn-pink" id="tvPrint">PRINT</button>
     </div>
-  </div>
-</div>
-
-<div class="overlay" id="uploadOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="upTitle">
-  <div class="modal">
-    <div class="modal-head"><h3 id="upTitle">Upload Your Mask</h3><button type="button" class="x" data-close aria-label="Close">✕</button></div>
-    <form id="uploadForm" class="modal-form">
-      <label class="check"><input type="checkbox" id="autoMask" checked /><span>Auto-glitch my photo — poster colors + a glitch bar across the eye line. Check the preview before posting.</span></label>
-      <div class="field"><label class="label" for="upFile">PHOTO</label><input class="input" id="upFile" type="file" accept="image/*" required /></div>
-      <img id="upPreview" class="up-preview" alt="Upload preview" hidden />
-      <div class="field">
-        <label class="label" for="upCat">CATEGORY</label>
-        <select class="input" id="upCat">
-          <option value="MOST CREATIVE">MOST CREATIVE</option>
-          <option value="BEST HANDMADE">BEST HANDMADE</option>
-          <option value="BEST ALTER EGO">BEST ALTER EGO</option>
-        </select>
-      </div>
-      <p class="demo-note">Demo only — stays in this browser tab. No names, no faces.</p>
-      <button type="submit" class="btn btn-pink">POST ANONYMOUSLY</button>
-    </form>
   </div>
 </div>
 
@@ -448,12 +326,11 @@
 <!-- ================= FIXED FX ================= -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="stamp" id="stamp" hidden aria-hidden="true"><strong>Access Granted</strong><span id="stampSub"></span></div>
-<div class="idle-taunt" aria-hidden="true"><span>STILL THERE? THE MASK IS WATCHING.</span></div>
-<div class="unmasked-bar" id="unmaskedBar" hidden><span>MASK OFF — CALM MODE. EFFECTS PAUSED.</span><button type="button" id="remaskBtn">PUT IT BACK ON</button></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="cursor" aria-hidden="true"></div>
 
 <script>
+  /* Failsafe: if a script breaks or fails to load, never trap anyone behind the gate */
   (function () {
     function release() {
       document.body.classList.remove('locked');
@@ -467,6 +344,8 @@
     });
   })();
 </script>
+<script src="data/gallery.js"></script>
+<script src="data/merch.js"></script>
 <script src="app.js"></script>
 <script src="fx.js"></script>
 </body>
