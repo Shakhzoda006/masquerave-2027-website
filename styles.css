@@ -227,22 +227,33 @@ body.unmasked .hero-bg>img{filter:blur(18px) saturate(1.1) brightness(1.15);opac
 .tt-head .st-techno{background:var(--mint);color:#000}
 .tt-head .st-edm{background:var(--pink);color:#000}
 .tt-head .st-house{background:var(--green);color:#000}
-.tt-grid{position:relative;display:grid;grid-template-columns:60px repeat(3,1fr);height:540px;margin-top:14px;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 90px)}
+.tt-grid{position:relative;cursor:var(--cur-on);display:grid;grid-template-columns:60px repeat(3,1fr);height:540px;margin-top:14px;background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 90px)}
 .tt-hours{position:relative;font:700 10px/1 var(--f-tag);color:var(--dim)}
 .tt-hours span{position:absolute;left:0;transform:translateY(-50%);padding-right:6px;background:var(--bg)}
 .tt-col{position:relative;border-left:1px dashed var(--line)}
 .set{position:absolute;left:8px;right:8px;top:var(--top);height:calc(var(--h) - 6px);display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 0 0 8px;border-left:2px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 80%);cursor:var(--cur-on);transition:background .2s}
-.set:hover,.set.now,.set.peek{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),transparent 90%)}
+.set:hover,.set.now{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),transparent 90%)}
 .set-time{padding:3px 5px 2px;background:var(--c);color:#000;font-size:10px}
 .set-name{position:relative;max-width:100%;padding:4px 7px 0;overflow:hidden;background:var(--c);color:#000;font:400 clamp(19px,1.8vw,28px)/1 var(--f-body);letter-spacing:.01em}
 .maskbar{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#000 0 3px,transparent 3px 5px),linear-gradient(90deg,var(--purple) 0 22%,#000 22% 30%,var(--pink) 30% 55%,var(--mint) 55% 63%,#000 63% 70%,var(--blue) 70%);background-size:auto,170% 100%;transform-origin:left;transition:transform .5s cubic-bezier(.7,0,.2,1)}
-.set:hover .maskbar,.set.peek .maskbar{animation:maskOff .42s steps(6) forwards}
-.set:hover .set-name,.set.peek .set-name{box-shadow:-4px 0 0 var(--pink),4px 0 0 var(--mint)}
-#ttBody.all .maskbar{transform:scaleX(0)}
+@media (hover:hover){
+  .set:hover .maskbar{animation:maskOff .42s steps(6) forwards}
+  .set:hover .set-name{box-shadow:-4px 0 0 var(--pink),4px 0 0 var(--mint)}
+}
+#ttBody .maskbar{transition-delay:var(--wait,0ms)}
+#ttBody.all .maskbar{animation:none;transform:scaleX(0)}
+#ttBody .set.bare .maskbar{animation:none;transition:none;transform:scaleX(0)}
 body.unmasked .maskbar{display:none}
 .set-note{padding:3px 5px 2px;background:var(--yellow);color:#000;font:700 9px/1 var(--f-tag);letter-spacing:.04em}
 .set-note:empty{display:none}
 .tt-needle{position:absolute;left:0;right:0;top:0;z-index:3;height:0;border-top:1px solid var(--pink);opacity:0;pointer-events:none;transition:opacity .2s}
+.tt-hint{position:absolute;left:0;top:0;z-index:4;padding:5px 8px 4px;background:var(--white);color:#000;font:700 11px/1 var(--f-tag);letter-spacing:.06em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.tt-hint.on{opacity:1}
+body.unmasked .tt-hint{display:none}
+@media (hover:none){ /* no cursor to follow: the words stay above the first hour */
+  body:not(.unmasked) .tt-grid{margin-top:48px}
+  .tt-hint{top:-36px;left:68px;opacity:1}
+}
 .tt-needle span{position:absolute;left:0;top:0;transform:translateY(-50%);padding:3px 6px 2px;background:var(--pink);color:#000;font:700 10px/1 var(--f-tag)}
 
 /* ---------- 04 tickets ---------- */

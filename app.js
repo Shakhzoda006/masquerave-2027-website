@@ -410,9 +410,9 @@
     }).join('');
     ttBody.innerHTML = `
       <div class="tt-head"><div>TIME</div>${STAGES.map(s => `<div class="st-${s.id}">${s.label}</div>`).join('')}</div>
-      <div class="tt-grid" id="ttGrid"><div class="tt-hours">${hoursHTML}</div>${colsHTML}<div class="tt-needle" id="ttNeedle"><span>20:00</span></div></div>`;
+      <div class="tt-grid" id="ttGrid" tabindex="0" role="group" aria-label="Timetable: press Enter to show or hide the names"><div class="tt-hours">${hoursHTML}</div>${colsHTML}<div class="tt-needle" id="ttNeedle"><span>20:00</span></div><span class="tt-hint" id="ttHint" aria-hidden="true">PRESS TO UNMASK</span></div>`;
 
-    const ttGrid = $('#ttGrid'), needle = $('#ttNeedle'), allSets = $$('.set', ttBody);
+    const ttGrid = $('#ttGrid'), needle = $('#ttNeedle'), hint = $('#ttHint'), allSets = $$('.set', ttBody);
     ttGrid.addEventListener('pointermove', e => {
       const r = ttGrid.getBoundingClientRect();
       const y = Math.max(0, Math.min(540, e.clientY - r.top));
@@ -420,33 +420,54 @@
       const hh = String((20 + Math.floor(mins / 60)) % 24).padStart(2, '0');
       const mm = String(mins % 60).padStart(2, '0');
       needle.style.opacity = '1';
+      if (e.pointerType === 'mouse') { // the hint sits next to the cursor, on its left near the right edge
+        const x = e.clientX - r.left, w = hint.offsetWidth;
+        hint.style.transform = `translate(${x + 26 + w > r.width ? x - w - 12 : x + 26}px,${Math.min(y + 22, 516)}px)`;
+        hint.classList.add('on');
+      }
       needle.style.top = y + 'px';
       $('span', needle).textContent = `${hh}:${mm}`;
       allSets.forEach(s => s.classList.toggle('now', mins >= +s.dataset.s && mins <= +s.dataset.e));
     });
     ttGrid.addEventListener('pointerleave', () => {
       needle.style.opacity = '0';
+      hint.classList.remove('on');
       allSets.forEach(s => s.classList.remove('now'));
     });
 
-    // point at one set → its mask glitches off and only that name shows; click keeps it revealed
+    // point at one set → its mask glitches off and only that name shows
     allSets.forEach(s => {
-      const nm = $('.nm', s);
       s.addEventListener('pointerenter', e => {
         if (e.pointerType !== 'mouse' || ttBody.classList.contains('all') || calm()) return;
-        scramble(nm);
+        scramble($('.nm', s));
         beep(rand(320, 640), .05, 'square', .03);
       });
-      s.addEventListener('click', () => {
-        if (s.classList.toggle('peek')) scramble(nm);
-      });
+      s.addEventListener('pointerleave', () => s.classList.remove('bare'));
     });
 
-    const namesBtn = $('#namesBtn');
-    if (namesBtn) namesBtn.addEventListener('click', () => {
+    // click anywhere in the timetable → every name, spreading out from the click; click again → masked
+    let sweep = [];
+    const toggleNames = from => {
+      if (calm()) return; // MASK OFF already shows every name
       const all = ttBody.classList.toggle('all');
-      namesBtn.textContent = all ? 'MASK ALL' : 'UNMASK ALL';
-      namesBtn.setAttribute('aria-pressed', String(all));
+      hint.textContent = all ? 'PRESS TO MASK' : 'PRESS TO UNMASK';
+      const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      const [x, y] = from || mid(allSets[0]);
+      sweep.forEach(clearTimeout);
+      sweep = allSets.map(s => {
+        const [sx, sy] = mid(s), wait = reduced ? 0 : Math.min(450, Math.hypot(sx - x, sy - y) * 0.6);
+        s.style.setProperty('--wait', Math.round(wait) + 'ms');
+        const open = finePointer && s.matches(':hover'); // already showing under the mouse: leave it
+        s.classList.toggle('bare', open);
+        return all && !open ? setTimeout(() => scramble($('.nm', s)), wait) : 0;
+      });
+      beep(all ? 520 : 260, .09, 'square', .04);
+    };
+    ttGrid.addEventListener('click', e => toggleNames([e.clientX, e.clientY]));
+    ttGrid.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      toggleNames();
     });
   }
 
