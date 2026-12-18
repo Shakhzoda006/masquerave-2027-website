@@ -1,6 +1,6 @@
 # MASQUERAVE 2027 — Website
 
-Static HTML/CSS/JS site for **MASQUERAVE** · May 01, 20:00 — May 02, 02:00 · Nami Island.
+Static HTML/CSS/JS site for **MASQUERAVE** · May 01, 2027, 20:00 — 02:00 · Nami Island.
 
 ## Pages
 - `index.html` — main page
@@ -9,6 +9,7 @@ Static HTML/CSS/JS site for **MASQUERAVE** · May 01, 20:00 — May 02, 02:00 ·
 ## Files
 - `styles.css` — all styling. MASK ON = night theme, MASK OFF = light theme
 - `app.js` — interactions shared by both pages
+- `hero.js` — first screen: title, date and face that tear under the cursor (MASK ON only)
 - `fx.js` — extra effects (clock, countdown, beat, color split, auto-glitch uploads)
 - `data/gallery.js` — list of gallery photos
 - `data/merch.js` — merch items, prices and their photos
@@ -16,9 +17,10 @@ Static HTML/CSS/JS site for **MASQUERAVE** · May 01, 20:00 — May 02, 02:00 ·
 ## Folder layout
 ```
 assets/
-  logo.jpg  poster.jpg  map.jpg
+  logo.png (transparent, used by the site)  logo.jpg (original)  poster.jpg  map.jpg
+  hero/      face.webp, title-paper.webp, wear.webp
   ticket-dark.png  ticket-light.png
-  teaser-ladygaga.jpg  teaser-anyma.jpg  teaser-peggygou.jpg
+  teaser-ladygaga.jpg  teaser-anyma.jpg  teaser-peggygou.jpg  (+ a -torn.webp of each, shown until opened)
   gallery/   mask-001.jpg, mask-002.jpg, …
   merch/     satin-bag-1.jpg, mask-pod-1.jpg, …
 ```

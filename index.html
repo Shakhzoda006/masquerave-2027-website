@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
-  <meta name="description" content="MASQUERAVE 2027 — a masquerade reimagined through electronic music. May 01, 20:00 — May 02, 02:00 · Nami Island. No faces. No names." />
+  <meta name="description" content="MASQUERAVE 2027 — a masquerade reimagined through electronic music. May 01, 2027, 20:00 — 02:00 · Nami Island. No faces. No names." />
   <title>MASQUERAVE 2027 — Nami Island</title>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Jost:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <noscript><style>.gate{display:none!important}body.locked{overflow:auto!important}</style></noscript>
 </head>
@@ -24,7 +27,7 @@
     </div>
     <button type="button" class="gate-btn" id="gateBtn">Put your mask on</button>
     <div class="gate-bars" id="gateBars" aria-hidden="true"></div>
-    <p class="gate-hint" id="gateHint" aria-live="polite">MAY 01—02 2027 · NAMI ISLAND · 19+</p>
+    <p class="gate-hint" id="gateHint" aria-live="polite">MAY 01, 2027 · NAMI ISLAND · 19+</p>
     <div class="gate-foot">
       <button type="button" class="gate-link" data-sound aria-pressed="false">♪ SOUND OFF</button>
       <button type="button" class="gate-link" id="gateSkip">Skip intro →</button>
@@ -56,11 +59,10 @@
   <section class="hero" id="top">
     <figure class="hero-bg" id="poster" aria-hidden="true">
       <img data-slot="poster" alt="" />
-      <div class="poster-lens"><img data-slot="poster" alt="" /></div>
     </figure>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-inner">
-      <p class="hero-date">May 01—02, 2027 · Nami Island · 19+</p>
+      <p class="hero-date">May 01, 2027 · Nami Island · 19+</p>
       <h1 class="hero-title rgb" id="heroTitle" data-rgb aria-label="MASQUERAVE"><span class="w">MASQUE</span><span class="w">RAVE</span></h1>
       <div class="hero-row">
         <div class="cta">
@@ -79,22 +81,20 @@
   <!-- ================= 01 RULES ================= -->
   <section class="sec" id="rules">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">01</span>
       <h2 class="sec-title rgb" data-rgb>Rules of the Night</h2>
     </header>
     <p class="intro">A traditional Western masquerade reimagined through electronic music, DJ culture and contemporary nightlife.</p>
     <ol class="rules">
-      <li><span class="tag n">01</span><p>Wear a <b class="swap" data-swap="MASK|VEIL|SECOND FACE|BEAUTIFUL LIE">MASK</b>. Faces stay on the ferry.</p></li>
-      <li><span class="tag n">02</span><p>Leave your <b class="swap" data-swap="NAME|JOB|EX|GROUP CHAT">NAME</b> at the gate. Tonight you are a number.</p></li>
-      <li><span class="tag n">03</span><p>Dance until <b class="swap" data-swap="02:00|YOUR LEGS GIVE UP|THE LAST FERRY|YOU FORGET WHO YOU ARE">02:00</b>.</p></li>
-      <li><span class="tag n">04</span><p>What happens behind the mask <b class="swap" data-swap="STAYS THERE|NEVER HAPPENED|IS NOBODY'S BUSINESS">STAYS THERE</b>.</p></li>
+      <li><p>Wear a <b class="swap" data-swap="MASK|VEIL|SECOND FACE|BEAUTIFUL LIE">MASK</b>. Faces stay on the ferry.</p></li>
+      <li><p>Leave your <b class="swap" data-swap="NAME|JOB|EX|GROUP CHAT">NAME</b> at the gate. Tonight you are a number.</p></li>
+      <li><p>Dance until <b class="swap" data-swap="02:00|YOUR LEGS GIVE UP|THE LAST FERRY|YOU FORGET WHO YOU ARE">02:00</b>.</p></li>
+      <li><p>What happens behind the mask <b class="swap" data-swap="STAYS THERE|NEVER HAPPENED|IS NOBODY'S BUSINESS">STAYS THERE</b>.</p></li>
     </ol>
   </section>
 
   <!-- ================= 02 GUESS WHO ================= -->
   <section class="sec" id="guess">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">02</span>
       <h2 class="sec-title rgb" data-rgb>Guess Who</h2>
     </header>
     <p class="sec-sub">Three headliners. No faces.</p>
@@ -104,7 +104,6 @@
   <!-- ================= 03 TIMETABLE ================= -->
   <section class="sec" id="timetable">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">03</span>
       <h2 class="sec-title rgb" data-rgb>Timetable</h2>
       <button type="button" class="btn btn-sm btn-pink sec-action" id="namesBtn" aria-pressed="false">UNMASK ALL</button>
     </header>
@@ -114,7 +113,6 @@
   <!-- ================= 04 TICKETS ================= -->
   <section class="sec" id="tickets">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">04</span>
       <h2 class="sec-title rgb" data-rgb>Tickets</h2>
     </header>
     <p class="sec-sub">Early registration rate — prices rise closer to the night.</p>
@@ -130,7 +128,7 @@
           <div>
             <span class="label">GENERAL ADMISSION</span>
             <strong>₩89,000</strong>
-            <span class="admission-when">May 01, 20:00 — May 02, 02:00 · Nami Island · 19+</span>
+            <span class="admission-when">May 01, 20:00 — 02:00 · Nami Island · 19+</span>
           </div>
           <span class="tag tag-y">EARLY RATE</span>
         </div>
@@ -184,7 +182,6 @@
   <!-- ================= 05 MAP & INFO ================= -->
   <section class="sec" id="map">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">05</span>
       <h2 class="sec-title rgb" data-rgb>Map &amp; Info</h2>
     </header>
     <div class="map-layout">
@@ -233,7 +230,6 @@
   <!-- ================= 06 GALLERY (preview) ================= -->
   <section class="sec" id="gallery">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">06</span>
       <h2 class="sec-title rgb" data-rgb>Mask Gallery</h2>
       <a href="gallery.html?upload=1" class="btn btn-sm btn-pink sec-action">+ Upload yours</a>
     </header>
@@ -245,7 +241,6 @@
   <!-- ================= 07 MERCH ================= -->
   <section class="sec" id="merch">
     <header class="sec-head" data-reveal>
-      <span class="tag tag-p">07</span>
       <h2 class="sec-title rgb" data-rgb>Merch</h2>
     </header>
     <p class="sec-sub">Pre-order online, pick up at the booth with your mask number.</p>
@@ -269,7 +264,7 @@
     <span class="lr lr-w logo-lockup"><img data-slot="logo" alt="" /></span>
   </div>
   <div class="foot-grid">
-    <div><span class="label">WHEN</span><p>May 01, 20:00 —<br />May 02, 02:00 · Doors 18:00</p></div>
+    <div><span class="label">WHEN</span><p>May 01, 2027<br />20:00 — 02:00 · Doors 18:00</p></div>
     <div><span class="label">WHERE</span><p>Nami Island, Gapyeong<br />Last ferry 03:30</p></div>
     <div><span class="label">CONTACT</span><p>info@masquerave.kr<br />+82 33-000-2027</p></div>
     <div><span class="label">DOORS IN</span><p><b data-countdown>—</b><br /><span data-clock>--:--:-- KST</span></p></div>
@@ -348,5 +343,6 @@
 <script src="data/merch.js"></script>
 <script src="app.js"></script>
 <script src="fx.js"></script>
+<script src="hero.js"></script>
 </body>
 </html>

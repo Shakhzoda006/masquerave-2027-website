@@ -20,7 +20,6 @@
     set: (area, k, v) => { try { window[area].setItem(k, v); } catch (e) {} }
   };
   const COLORS = ['#EA43D0', '#9933FF', '#86F060', '#4F99FF', '#73EFEB', '#F4FA3C'];
-  let glitchVtoD = () => {}; // replaced by the hero section on the main page
 
   /* ---------- 1. ASSET LOADER (real file if present, placeholder if not) ---------- */
   const SLOTS = {
@@ -55,9 +54,10 @@
     if (resolved.has(slot)) return resolved.get(slot);
     const p = new Promise(done => {
       let i = 0;
+      const exts = slot === 'logo' ? ['png', ...EXTS] : EXTS; // the logo needs transparency
       const tryNext = () => {
-        if (i >= EXTS.length) return done({ url: placeholderSVG(slot), real: false });
-        const url = `assets/${slot}.${EXTS[i++]}`;
+        if (i >= exts.length) return done({ url: placeholderSVG(slot), real: false });
+        const url = `assets/${slot}.${exts[i++]}`;
         const probe = new Image();
         probe.onload = () => done({ url, real: true });
         probe.onerror = tryNext;
@@ -78,6 +78,18 @@
 
   /* ---------- 2. SOUND ---------- */
   let actx = null, soundOn = false;
+  // after a refresh the browser mutes the page until the first click: show that as SOUND OFF, not ON
+  let audible = false;
+  const waiting = () => soundOn && !audible && !$('#gate:not(.open)');
+  function labelSound() {
+    const on = soundOn && !waiting();
+    $$('[data-sound]').forEach(b => {
+      b.innerHTML = `♪ <span class="lbl">${on ? 'SOUND ON' : 'SOUND OFF'}</span>`;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  document.addEventListener('msq:audible', () => { audible = true; labelSound(); });
   function beep(freq = 220, dur = 0.08, type = 'sawtooth', gain = 0.06, slide = 0) {
     if (!soundOn || reduced) return;
     try {
@@ -97,16 +109,15 @@
   function setSound(on, quiet) {
     soundOn = on;
     body.dataset.audio = on ? 'on' : 'off';
-    $$('[data-sound]').forEach(b => {
-      b.innerHTML = `♪ <span class="lbl">${on ? 'SOUND ON' : 'SOUND OFF'}</span>`;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
+    labelSound();
     document.dispatchEvent(new CustomEvent('msq:sound', { detail: on }));
     if (on && !quiet) { beep(220, .09, 'triangle', .08); setTimeout(() => beep(440, .14, 'triangle', .08), 80); }
   }
+  let wasWaiting = false; // noted on press, because the press itself already unmutes the page
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { wasWaiting = waiting(); }, true));
   $$('[data-sound]').forEach(b => b.addEventListener('click', () => {
-    setSound(!soundOn);
+    setSound(wasWaiting || !soundOn);
+    wasWaiting = false;
     store.set('sessionStorage', 'msq-sound', soundOn ? 'on' : 'off');
   }));
 
@@ -237,7 +248,6 @@
       body.classList.remove('locked');
       beep(130, .25, 'sawtooth', .09, 260);
       setTimeout(() => gate.remove(), 750);
-      setTimeout(() => glitchVtoD(), 650);
     };
     const startFill = e => {
       if (gateDone || filling) return;
@@ -300,84 +310,7 @@
     $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
   }
 
-  /* ---------- 8. HERO: living letters + look-through-the-mask lens ---------- */
-  const heroTitle = $('#heroTitle');
-  if (heroTitle) {
-    $$('.w', heroTitle).forEach(w => {
-      w.innerHTML = [...w.textContent].map(c => `<span class="ch" data-c="${c}">${c}</span>`).join('');
-    });
-    const chars = $$('.ch', heroTitle);
-    const vChar = chars.find(c => c.dataset.c === 'V');
-    const otherChars = chars.filter(c => c !== vChar);
-
-    // MASQUERAVE flickers into MASQUERADE for a moment
-    glitchVtoD = () => {
-      if (!vChar || reduced || document.hidden || calm() || vChar.dataset.vGlitching) return;
-      vChar.dataset.vGlitching = '1';
-      vChar.textContent = pick(GLYPHS);
-      vChar.classList.add('v-glitch');
-      setTimeout(() => { if (!calm()) vChar.textContent = 'D'; }, 75);
-      setTimeout(() => { if (!calm()) vChar.textContent = pick(GLYPHS); }, 820);
-      setTimeout(() => {
-        vChar.textContent = 'V';
-        vChar.classList.remove('v-glitch');
-        delete vChar.dataset.vGlitching;
-      }, 900);
-    };
-
-    chars.forEach(ch => ch.addEventListener('click', () => {
-      if (calm()) return;
-      if (ch === vChar) return glitchVtoD();
-      ch.classList.add('flip');
-      setTimeout(() => ch.classList.remove('flip'), 550);
-    }));
-    if (vChar) vChar.addEventListener('pointerenter', () => glitchVtoD());
-
-    if (!reduced) {
-      setInterval(() => glitchVtoD(), 2600);
-      setInterval(() => {
-        if (document.hidden || calm() || !otherChars.length) return;
-        const c = pick(otherChars);
-        c.textContent = pick(GLYPHS);
-        setTimeout(() => { c.textContent = c.dataset.c; }, 140);
-      }, 3000);
-    }
-
-    if (finePointer && !reduced) {
-      heroTitle.addEventListener('pointermove', e => {
-        if (calm()) return;
-        chars.forEach(ch => {
-          const r = ch.getBoundingClientRect();
-          const dx = (r.left + r.width / 2) - e.clientX, dy = (r.top + r.height / 2) - e.clientY;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 170) {
-            const f = (1 - dist / 170) * 24;
-            ch.style.transform = `translate(${(dx / dist) * f}px,${(dy / dist) * f}px) rotate(${(dx / dist) * 12}deg)`;
-          } else ch.style.transform = '';
-        });
-      });
-      heroTitle.addEventListener('pointerleave', () => chars.forEach(c => { c.style.transform = ''; }));
-    }
-
-    document.addEventListener('msq:mask', e => {
-      if (e.detail) return;
-      chars.forEach(c => { c.textContent = c.dataset.c; c.style.transform = ''; c.classList.remove('v-glitch', 'flip'); });
-      if (vChar) delete vChar.dataset.vGlitching;
-    });
-  }
-
-  const poster = $('#poster');
-  if (poster) {
-    const lens = $('.poster-lens', poster);
-    const LENS_W = 320, LENS_H = 160; // keep in sync with .poster-lens mask size in styles.css
-    poster.addEventListener('pointermove', e => {
-      if (calm()) return;
-      const r = poster.getBoundingClientRect();
-      lens.style.setProperty('--mx', (e.clientX - r.left - LENS_W / 2) + 'px');
-      lens.style.setProperty('--my', (e.clientY - r.top - LENS_H / 2) + 'px');
-    });
-    poster.addEventListener('pointerleave', () => lens.style.setProperty('--mx', '-600px'));
-  }
+  /* ---------- 8. HERO: see hero.js ---------- */
 
   /* ---------- 9. MARQUEE + TOP BAR + SCROLL SKEW ---------- */
   $$('.marquee').forEach(m => {
@@ -433,7 +366,7 @@
     ];
     teaserBox.innerHTML = TEASERS.map((t, i) => `
       <article class="teaser" tabindex="0" role="button" aria-expanded="false" aria-label="Mystery headliner ${i + 1}" data-i="${i}">
-        <div class="teaser-img"><img data-slot="${t.slot}" alt=""><span class="band" aria-hidden="true"></span></div>
+        <div class="teaser-img"><img data-slot="${t.slot}" alt=""><img class="torn" src="assets/${t.slot}-torn.webp" alt=""></div>
         <div class="teaser-body">
           <span class="info teaser-tag">${t.stage}</span>
           <h3 class="teaser-name">????</h3>

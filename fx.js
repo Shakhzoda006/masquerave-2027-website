@@ -69,11 +69,16 @@
       audio.step++;
     }
   }
+  // tells the SOUND button that the beat can really be heard
+  function announce() { if (audio.on && audio.ctx.state === 'running') document.dispatchEvent(new CustomEvent('msq:audible')); }
   function startBeat() {
     if (reduced || calm()) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-      audio.ctx = audio.ctx || new AC();
+      if (!audio.ctx) {
+        audio.ctx = new AC();
+        audio.ctx.addEventListener('statechange', announce);
+      }
       const ctx = audio.ctx;
       if (ctx.state === 'suspended') ctx.resume();
       if (!audio.master) {
@@ -90,6 +95,7 @@
       audio.step = 0;
       clearInterval(audio.timer);
       audio.timer = setInterval(schedule, 25);
+      announce();
     } catch (err) { audio.on = false; }
   }
   function stopBeat() { audio.on = false; clearInterval(audio.timer); }
@@ -216,16 +222,6 @@
         .catch(() => pass(f));
     }, true);
   }
-
-  /* ---------- 5. Guess Who: the glitch bar follows the cursor ---------- */
-  $$('.teaser-img').forEach(box => {
-    box.addEventListener('pointermove', e => {
-      if (calm()) return;
-      const r = box.getBoundingClientRect();
-      box.style.setProperty('--by', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
-    });
-    box.addEventListener('pointerleave', () => box.style.removeProperty('--by'));
-  });
 
   /* ---------- 6. Heading reveal ---------- */
   const reveals = $$('[data-reveal]');
