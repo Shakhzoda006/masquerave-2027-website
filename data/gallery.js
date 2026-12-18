@@ -14,5 +14,6 @@ window.MSQ_GALLERY = [
   { file: 'mask-004.jpg', cat: 'BEST ALTER EGO', votes: 47 },
   { file: 'mask-005.jpg', cat: 'BEST HANDMADE',  votes: 43 },
   { file: 'mask-006.jpg', cat: 'MOST CREATIVE',  votes: 39 },
-  { file: 'mask-007.jpg', cat: 'BEST HANDMADE',  votes: 33 }
+  { file: 'mask-007.jpg', cat: 'BEST HANDMADE',  votes: 33 },
+  { file: 'mask-008.jpg', cat: 'MOST CREATIVE',  votes: 28 }
 ];
