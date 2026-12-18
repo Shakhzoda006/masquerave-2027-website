@@ -308,7 +308,7 @@
     let x = 0;
     const dir = Number(m.dataset.dir || -1);
     const step = () => {
-      if (!reduced && !calm()) {
+      if (!reduced && !calm() && !document.documentElement.classList.contains('framed')) {
         x += dir * 0.7;
         const half = track.scrollWidth / 2;
         if (x <= -half) x += half;
@@ -808,7 +808,9 @@
     }));
     const uploads = [];
     let myVotes = {};
-    try { myVotes = JSON.parse(store.get('localStorage', 'msq-votes') || '{}') || {}; } catch (e) {}
+    const loadVotes = () => { try { myVotes = JSON.parse(store.get('localStorage', 'msq-votes') || '{}') || {}; } catch (e) {} };
+    loadVotes();
+    document.addEventListener('msq:return', () => { loadVotes(); render(); });
     const votesOf = m => m.base + (myVotes[m.key] ? 1 : 0);
     let galCat = 'ALL', galSort = 'votes', shown = PAGE, onlyMine = false; // onlyMine works together with the category
     const mineBtn = $('#mineBtn');
@@ -923,12 +925,16 @@
     const pick = list.find(p => p.name === name) || list[0];
     return m ? { m, pick, key: pick ? `${id}:${pick.name}` : id } : null;
   };
-  try {
-    (JSON.parse(store.get('sessionStorage', 'msq-bag') || '[]') || []).forEach(([key, q]) => {
-      const it = fromKey(key);
-      if (it && q > 0) bag.set(it.key, (bag.get(it.key) || 0) + q);
-    });
-  } catch (e) {}
+  const loadBag = () => {
+    bag.clear();
+    try {
+      (JSON.parse(store.get('sessionStorage', 'msq-bag') || '[]') || []).forEach(([key, q]) => {
+        const it = fromKey(key);
+        if (it && q > 0) bag.set(it.key, (bag.get(it.key) || 0) + q);
+      });
+    } catch (e) {}
+  };
+  loadBag();
 
   function renderBag() {
     const countEl = $('#bagCount'), items = $('#bagItems'), totalEl = $('#bagTotal');
@@ -1147,8 +1153,18 @@
 
   /* ---------- 17. START ---------- */
   // theme class is applied by the tiny script at the top of <body>; this syncs the buttons.
-  setMask(!calm(), true);
-  // mask on → sound on (it starts playing on the first click/tap — browsers require that)
-  setSound(!calm() && store.get('sessionStorage', 'msq-sound') !== 'off', true);
+  const syncSettings = on => {
+    setMask(on, true);
+    // mask on → sound on (it starts playing on the first click/tap — browsers require that)
+    setSound(on && store.get('sessionStorage', 'msq-sound') !== 'off', true);
+  };
+  syncSettings(!calm());
+  // back from a page that was open on top of this one (shell.js): take over what changed there
+  document.addEventListener('msq:return', () => {
+    syncSettings(store.get('localStorage', 'msq-mask') !== 'off');
+    maskCode = store.get('sessionStorage', 'msq-code') || maskCode;
+    loadBag();
+    renderBag();
+  });
   hydrateSlots();
 })();

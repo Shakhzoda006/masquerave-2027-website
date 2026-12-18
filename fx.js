@@ -11,6 +11,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body = document.body;
   const calm = () => body.classList.contains('unmasked');
+  const covered = () => document.documentElement.classList.contains('framed'); // another page is open on top
   const pad = n => String(n).padStart(2, '0');
   const pick = a => a[Math.floor(Math.random() * a.length)];
   document.documentElement.classList.add('fx');
@@ -38,7 +39,7 @@
 
   /* ---------- 2. Beat: 128 BPM kick + hat while sound is on ---------- */
   const BPM = 128, BEAT = 60 / BPM;
-  const audio = { ctx: null, master: null, noise: null, on: false, origin: 0, next: 0, step: 0, timer: 0 };
+  let audio = { ctx: null, master: null, noise: null, on: false, origin: 0, next: 0, step: 0, timer: 0 };
 
   function kick(t) {
     const ctx = audio.ctx, o = ctx.createOscillator(), g = ctx.createGain();
@@ -69,10 +70,12 @@
       audio.step++;
     }
   }
-  // tells the SOUND button that the beat can really be heard
-  function announce() { if (audio.on && audio.ctx.state === 'running') document.dispatchEvent(new CustomEvent('msq:audible')); }
-  function startBeat() {
-    if (reduced || calm()) return;
+  // tells the SOUND button that the beat can really be heard (also on the page shown in the frame, see shell.js)
+  function announce() {
+    if (!audio.on || audio.ctx.state !== 'running') return;
+    [document, ...$$('.page-frame').map(f => f.contentDocument)].forEach(d => d && d.dispatchEvent(new CustomEvent('msq:audible')));
+  }
+  function play() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!audio.ctx) {
@@ -81,6 +84,7 @@
       }
       const ctx = audio.ctx;
       if (ctx.state === 'suspended') ctx.resume();
+      if (audio.on) return announce(); // already playing: keep the rhythm
       if (!audio.master) {
         audio.master = ctx.createGain();
         audio.master.gain.value = 0.2;
@@ -98,7 +102,15 @@
       announce();
     } catch (err) { audio.on = false; }
   }
-  function stopBeat() { audio.on = false; clearInterval(audio.timer); }
+  function stop() { audio.on = false; clearInterval(audio.timer); }
+
+  // a page opened in the frame uses the beat of the page under it, so the music never restarts
+  let under = null;
+  try { if (parent !== window) under = parent.MSQ_BEAT || null; } catch (e) {}
+  const beat = window.MSQ_BEAT = under || { audio, play, stop };
+  if (under) audio = under.audio;
+  const startBeat = () => { if (!reduced && !calm()) beat.play(); };
+  const stopBeat = () => beat.stop();
 
   // app.js announces sound / mask changes; the beat just follows them
   document.addEventListener('msq:sound', e => (e.detail ? startBeat() : stopBeat()));
@@ -112,7 +124,7 @@
     }
   }, { passive: true }));
   document.addEventListener('visibilitychange', () => {
-    if (!audio.ctx) return;
+    if (!audio.ctx || under) return; // the page under the frame takes care of it
     if (document.hidden) audio.ctx.suspend(); else if (audio.on) audio.ctx.resume();
   });
 
@@ -138,7 +150,7 @@
 
   const frame = ms => {
     requestAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden || covered()) return;
     energy *= 0.9;
     let split = 0;
     if (!reduced && !calm()) {

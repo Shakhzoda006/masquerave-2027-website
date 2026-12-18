@@ -11,6 +11,7 @@ Static HTML/CSS/JS site for **MASQUERAVE** · May 01, 2027, 20:00 — 02:00 · N
 - `app.js` — interactions shared by both pages
 - `hero.js` — first screen: title, date and face that tear under the cursor (MASK ON only)
 - `fx.js` — extra effects (clock, countdown, beat, color split, auto-glitch uploads)
+- `shell.js` — keeps the beat playing when you move to another page
 - `data/gallery.js` — list of gallery photos
 - `data/merch.js` — merch items, prices and their photos
 
