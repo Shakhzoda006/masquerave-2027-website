@@ -612,6 +612,7 @@
     const isPreview = board.hasAttribute('data-preview');
     const PREVIEW = Number(board.dataset.preview) || 8;
     const PAGE = 24;
+    const TONES = ['pink', 'purple', 'mint', 'green', 'blue']; // a mask keeps its colour in every filter
     const seed = (Array.isArray(window.MSQ_GALLERY) ? window.MSQ_GALLERY : []).map((g, i) => ({
       key: g.file,
       id: '#' + String(i + 1).padStart(4, '0'),
@@ -624,11 +625,12 @@
     let myVotes = {};
     try { myVotes = JSON.parse(store.get('localStorage', 'msq-votes') || '{}') || {}; } catch (e) {}
     const votesOf = m => m.base + (myVotes[m.key] ? 1 : 0);
-    let galCat = 'ALL', galSort = 'votes', shown = PAGE;
+    let galCat = 'ALL', galSort = 'votes', shown = PAGE, onlyMine = false; // onlyMine works together with the category
+    const mineBtn = $('#mineBtn');
     const moreBtn = $('#moreBtn'), galCount = $('#galCount'), sortSel = $('#sortSel');
 
     const listAll = () => {
-      const list = [...uploads, ...seed].filter(m => galCat === 'ALL' || m.cat === galCat);
+      const list = [...uploads, ...seed].filter(m => (galCat === 'ALL' || m.cat === galCat) && (!onlyMine || myVotes[m.key]));
       if (isPreview || galSort === 'votes') list.sort((a, b) => votesOf(b) - votesOf(a));
       else if (galSort === 'new') list.sort((a, b) => b.order - a.order);
       else list.sort(() => Math.random() - 0.5);
@@ -640,7 +642,7 @@
       board.innerHTML = visible.map(m => {
         const voted = !!myVotes[m.key];
         return `
-          <article class="mcard" data-key="${m.key}">
+          <article class="mcard" data-key="${m.key}" style="--tone:var(--${TONES[m.order % 5]})">
             <img src="${m.src}" alt="Masked guest ${m.id}" loading="lazy">
             <div class="mcard-top"><strong class="mcard-id">${m.id}</strong><span class="info mcard-cat">${m.cat}</span></div>
             <div class="mcard-foot">
@@ -648,9 +650,16 @@
               <span class="mcard-votes">${votesOf(m)}</span>
             </div>
           </article>`;
-      }).join('') || '<p class="demo-note">No masks here yet.</p>';
+      }).join('') || `<p class="demo-note board-empty">${!onlyMine ? 'No masks here yet.'
+        : galCat === 'ALL' ? 'No votes yet. Tap ♡ VOTE on a mask you like and it will show up here.'
+        : 'None of your votes are in this category.'}</p>`;
       $$('img', board).forEach(img => fallback(img, 'gallery', img.getAttribute('src')));
       if (moreBtn) moreBtn.hidden = visible.length >= list.length;
+      if (mineBtn) {
+        $('#mineCount').textContent = [...uploads, ...seed].filter(m => myVotes[m.key]).length;
+        mineBtn.classList.toggle('on', onlyMine);
+        mineBtn.setAttribute('aria-pressed', String(onlyMine));
+      }
       if (galCount) galCount.textContent = `${list.length} ${list.length === 1 ? 'MASK' : 'MASKS'}`;
     };
 
@@ -667,11 +676,14 @@
       btn.textContent = voted ? '♥ VOTED' : '♡ VOTE';
       if (m) $('.mcard-votes', card).textContent = votesOf(m);
       beep(voted ? 660 : 240, .07, 'triangle', .06);
+      if (onlyMine) render(); // an un-voted mask leaves the list
+      else if (mineBtn) $('#mineCount').textContent = [...uploads, ...seed].filter(x => myVotes[x.key]).length;
     });
     render();
+    if (mineBtn) mineBtn.addEventListener('click', () => { onlyMine = !onlyMine; shown = PAGE; render(); });
 
-    $$('#catPills .pill').forEach(p => p.addEventListener('click', () => {
-      $$('#catPills .pill').forEach(x => x.classList.remove('on'));
+    $$('#catPills [data-cat]').forEach(p => p.addEventListener('click', () => {
+      $$('#catPills [data-cat]').forEach(x => x.classList.remove('on'));
       p.classList.add('on');
       galCat = p.dataset.cat;
       shown = PAGE;
@@ -708,6 +720,7 @@
         upForm.reset();
         closeOverlays();
         galSort = 'new';
+        onlyMine = false;
         if (sortSel) sortSel.value = 'new';
         render();
         toast(`POSTED ANONYMOUSLY AS ${id}`);
@@ -766,71 +779,82 @@
     renderBag();
   });
 
-  const shelf = $('#shelf');
-  if (shelf) {
-    let merchFilter = 'all';
-    const renderMerch = () => {
-      const list = MERCH.filter(m => merchFilter === 'all' || m.where === merchFilter);
-      shelf.innerHTML = list.map(m => {
-        const imgs = Array.isArray(m.images) && m.images.length ? m.images : [''];
-        return `
-        <article class="item">
-          <div class="item-img">
-            ${imgs.map((f, i) => `<img ${f ? `src="assets/merch/${f}"` : ''} data-file="${f}" alt="${m.name}${imgs.length > 1 ? ' — photo ' + (i + 1) : ''}" class="${i === 0 ? 'on' : ''}"${i ? ' loading="lazy"' : ''}>`).join('')}
-            <span class="info item-badge ${m.where}">${m.where === 'online' ? 'ONLINE PRE-ORDER' : 'ONSITE ONLY'}</span>
-            ${imgs.length > 1 ? `<span class="item-dots" aria-hidden="true">${imgs.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-          </div>
+  const CART = '<svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 3.5h4l3 12h11l3-9H6.3"/><path d="M9 19h2.5v2.5H9zM17 19h2.5v2.5H17z"/></svg>';
+  const badge = m => `<span class="info item-badge ${m.where}">${m.where === 'online' ? 'ONLINE PRE-ORDER' : 'ONSITE ONLY'}</span>`;
+  const pageOf = m => `product.html?id=${m.id}`;
+  const addToBag = (id, n = 1) => {
+    bag.set(id, (bag.get(id) || 0) + n);
+    renderBag();
+    beep(520, .07, 'triangle', .06);
+    toast('ADDED TO BAG');
+  };
+  // shows photo n of a box; returns a function that does it
+  const photoLoop = box => {
+    const imgs = $$('img', box), dots = $$('.item-dots i', box);
+    let i = 0;
+    return { count: imgs.length, at: () => i, show(n, withGlitch = true) {
+      i = (n + imgs.length) % imgs.length;
+      imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      if (withGlitch && !calm() && !reduced) {
+        box.classList.remove('photo-swap'); void box.offsetWidth;
+        box.classList.add('photo-swap');
+      }
+    } };
+  };
+  const photoTags = (m, files) => files.map((f, i) => `<img ${f ? `src="assets/merch/${f}"` : ''} data-file="${f}" alt="${m.name}${files.length > 1 ? ' — photo ' + (i + 1) : ''}" class="${i === 0 ? 'on' : ''}"${i ? ' loading="lazy"' : ''}>`).join('');
+  const guardPhotos = root => $$('img[data-file]', root).forEach(img => {
+    const f = img.dataset.file;
+    if (!f) img.src = placeholderSVG('merch', 'assets/merch/');
+    else fallback(img, 'merch', 'assets/merch/' + f);
+  });
+
+  function fillShelf(box, list) {
+    box.innerHTML = list.map(m => {
+      const imgs = Array.isArray(m.images) && m.images.length ? m.images : [''];
+      return `
+        <article class="item${m.fit ? ' fit' : ''}">
+          <a class="item-img" href="${pageOf(m)}" tabindex="-1" aria-hidden="true">
+            ${photoTags(m, imgs)}
+            ${badge(m)}
+            ${imgs.length > 1 ? `<span class="item-dots">${imgs.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+            <span class="item-view">View details →</span>
+          </a>
           <div class="item-body">
-            <h3>${m.name}</h3>
+            <h3><a href="${pageOf(m)}">${m.name}</a></h3>
             <p>${m.desc || ''}</p>
+            <a class="item-more" href="${pageOf(m)}" aria-label="View details: ${m.name}">View details →</a>
             <div class="item-foot">
               <span class="item-price">${won(m.price)}</span>
               ${m.where === 'online'
-                ? `<button type="button" class="btn btn-pink btn-sm" data-add="${m.id}">ADD TO BAG</button>`
+                ? `<button type="button" class="btn btn-pink btn-cart" data-add="${m.id}" aria-label="Add ${m.name} to bag" title="Add to bag">${CART}</button>`
                 : `<span class="info" style="font-size:11px;color:var(--pink)">AT THE BOOTH</span>`}
             </div>
           </div>
         </article>`;
-      }).join('');
+    }).join('');
+    guardPhotos(box);
 
-      $$('.item-img img', shelf).forEach(img => {
-        const f = img.dataset.file;
-        if (!f) img.src = placeholderSVG('merch', 'assets/merch/');
-        else fallback(img, 'merch', 'assets/merch/' + f);
+    // hover: photo 1 → 2 → 3 → 1 … every 1.2 s (a click opens the item's page)
+    $$('.item-img', box).forEach(el => {
+      const loop = photoLoop(el);
+      if (loop.count < 2) return;
+      let timer = 0;
+      el.addEventListener('pointerenter', e => {
+        if (e.pointerType !== 'mouse') return;
+        loop.show(loop.at() + 1);
+        clearInterval(timer);
+        timer = setInterval(() => loop.show(loop.at() + 1), 1200);
       });
+      el.addEventListener('pointerleave', () => { clearInterval(timer); loop.show(0, false); });
+    });
+    $$('[data-add]', box).forEach(b => b.addEventListener('click', () => addToBag(b.dataset.add)));
+  }
 
-      // hover: photo 1 → 2 → 3 → 1 … (tap on phones)
-      $$('.item-img', shelf).forEach(box => {
-        const imgs = $$('img', box), dots = $$('.item-dots i', box);
-        if (imgs.length < 2) return;
-        let i = 0, timer = 0;
-        const show = (n, withGlitch = true) => {
-          i = (n + imgs.length) % imgs.length;
-          imgs.forEach((im, k) => im.classList.toggle('on', k === i));
-          dots.forEach((d, k) => d.classList.toggle('on', k === i));
-          if (withGlitch && !calm() && !reduced) {
-            box.classList.remove('swap'); void box.offsetWidth;
-            box.classList.add('swap');
-          }
-        };
-        box.addEventListener('pointerenter', e => {
-          if (e.pointerType !== 'mouse') return;
-          show(i + 1);
-          clearInterval(timer);
-          timer = setInterval(() => show(i + 1), 900);
-        });
-        box.addEventListener('pointerleave', () => { clearInterval(timer); show(0, false); });
-        box.addEventListener('click', e => { if (e.pointerType !== 'mouse') show(i + 1); });
-      });
-
-      $$('[data-add]', shelf).forEach(b => b.addEventListener('click', () => {
-        const id = b.dataset.add;
-        bag.set(id, (bag.get(id) || 0) + 1);
-        renderBag();
-        beep(520, .07, 'triangle', .06);
-        toast('ADDED TO BAG');
-      }));
-    };
+  const shelf = $('#shelf');
+  if (shelf) {
+    let merchFilter = 'all';
+    const renderMerch = () => fillShelf(shelf, MERCH.filter(m => merchFilter === 'all' || m.where === merchFilter));
     renderMerch();
     $$('#merchPills .pill').forEach(p => p.addEventListener('click', () => {
       $$('#merchPills .pill').forEach(x => x.classList.remove('on'));
@@ -838,6 +862,66 @@
       merchFilter = p.dataset.where;
       renderMerch();
     }));
+  }
+
+  /* ---------- 17. ONE ITEM (product.html?id=bag) ---------- */
+  const product = $('#product');
+  if (product) {
+    const m = MERCH.find(x => x.id === new URLSearchParams(location.search).get('id'));
+    if (!m) {
+      product.classList.remove('pd');
+      product.innerHTML = '<h1 class="pd-name">This one left early.</h1><p class="pd-desc">We could not find that item.</p><a class="btn pd-back" href="index.html#merch">Back to merch</a>';
+    } else {
+      document.title = `${m.name} — MASQUERAVE 2027`;
+      product.classList.toggle('tall', !!m.tall);
+      product.classList.toggle('fit', !!m.fit);
+      const worn = m.worn || [], all = m.images && m.images.length ? m.images : [''];
+      const own = all.filter(f => !worn.includes(f)), photos = own.length ? own : all;
+      product.innerHTML = `
+        <div class="pd-photos">
+          <div class="pd-main">${photoTags(m, photos)}${badge(m)}</div>
+          ${photos.length > 1 ? `<div class="pd-thumbs">${photos.map((f, i) => `<button type="button" class="${i ? '' : 'on'}" aria-label="Photo ${i + 1}"><img src="assets/merch/${f}" alt=""></button>`).join('')}</div>` : ''}
+        </div>
+        <div class="pd-info">
+          <h1 class="pd-name">${m.name}</h1>
+          <p class="pd-price">${won(m.price)}</p>
+          <p class="pd-desc">${m.desc || ''}</p>
+          ${m.details ? `<ul class="pd-details">${m.details.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+          ${m.where === 'online' ? `
+          <div class="pd-buy">
+            <div class="qty"><button type="button" data-q="-1" aria-label="One less">−</button><output id="pdQty">1</output><button type="button" data-q="1" aria-label="One more">+</button></div>
+            <button type="button" class="btn btn-pink" id="pdAdd">${CART} Add to bag</button>
+          </div>
+          <p class="pd-note">Pre-order now, pick up at the merch booth with your mask number.</p>` : `
+          <p class="pd-booth">Only at the merch booth</p>
+          <p class="pd-note">Not sold online. Find it on the night, May 01.</p>`}
+        </div>`;
+      guardPhotos(product);
+      const loop = photoLoop($('.pd-main', product)), thumbs = $$('.pd-thumbs button', product);
+      thumbs.forEach((b, i) => b.addEventListener('click', () => {
+        loop.show(i);
+        thumbs.forEach((x, k) => x.classList.toggle('on', k === i));
+      }));
+      if (m.where === 'online') {
+        let q = 1;
+        $$('[data-q]', product).forEach(b => b.addEventListener('click', () => {
+          q = Math.min(9, Math.max(1, q + Number(b.dataset.q)));
+          $('#pdQty').textContent = q;
+        }));
+        $('#pdAdd').addEventListener('click', () => addToBag(m.id, q));
+      }
+      if (worn.length) {
+        $('#wornGrid').innerHTML = photoTags(m, worn);
+        guardPhotos($('#wornGrid'));
+        if (m.wornRow) {
+          $('#wornGrid').classList.add('row');
+          $('#wornGrid').style.setProperty('--row', m.wornRow);
+          $$('img', $('#wornGrid')).forEach((im, i) => im.classList.toggle('wide', i >= m.wornRow));
+        }
+        $('#worn').hidden = false;
+      }
+    }
+    fillShelf($('#moreShelf'), MERCH.filter(x => x !== m).slice(0, 3));
   }
 
   /* ---------- 17. START ---------- */

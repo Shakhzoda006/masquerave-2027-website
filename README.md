@@ -35,6 +35,7 @@ Missing images show a "REPLACE ME" placeholder.
 ## Adding merch
 Copy photos into `assets/merch/` and list them in that item's `images` in `data/merch.js`.
 The first photo shows by default; hovering loops through the rest. Prices are in the same file.
+Every item gets its own page, `product.html?id=…`: `worn` lists photos of people wearing it, `details` the short lines under the price.
 
 ## Ticket price
 Change `data-price="89000"` on the ticket form in `index.html` (and the ₩ amount shown next to it).
