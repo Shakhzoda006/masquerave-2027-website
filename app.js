@@ -996,7 +996,8 @@
       }
     } };
   };
-  const photoTags = (m, files) => files.map((f, i) => `<img ${f ? `src="assets/merch/${f}"` : ''} data-file="${f}" alt="${m.name}${files.length > 1 ? ' — photo ' + (i + 1) : ''}" class="${i === 0 ? 'on' : ''}"${i ? ' loading="lazy"' : ''}>`).join('');
+  const fitColour = m => typeof m.fit === 'string' ? ` style="--fit:${m.fit}"` : '';
+  const photoTags = (m, files) => files.map((f, i) => `<img ${f ? `src="assets/merch/${f}"` : ''} data-file="${f}" alt="${m.name}${files.length > 1 ? ' — photo ' + (i + 1) : ''}" class="${i === 0 ? 'on' : ''}"${m.fill && m.fill[f] ? ` style="object-fit:cover;object-position:${m.fill[f]}"` : ''}${i ? ' loading="lazy"' : ''}>`).join('');
   const guardPhotos = root => $$('img[data-file]', root).forEach(img => {
     const f = img.dataset.file;
     if (!f) img.src = placeholderSVG('merch', 'assets/merch/');
@@ -1007,7 +1008,7 @@
     box.innerHTML = list.map(m => {
       const imgs = Array.isArray(m.images) && m.images.length ? m.images : [''];
       return `
-        <article class="item${m.fit ? ' fit' : ''}">
+        <article class="item${m.fit ? ' fit' : ''}"${fitColour(m)}>
           <a class="item-img" href="${pageOf(m)}" tabindex="-1" aria-hidden="true">
             ${photoTags(m, imgs)}
             ${badge(m)}
@@ -1079,6 +1080,7 @@
       document.title = `${m.name} — MASQUERAVE 2027`;
       product.classList.toggle('tall', !!m.tall);
       product.classList.toggle('fit', !!m.fit);
+      if (typeof m.fit === 'string') product.style.setProperty('--fit', m.fit);
       const worn = m.worn || [], all = m.images && m.images.length ? m.images : [''];
       const own = all.filter(f => !worn.includes(f)), photos = own.length ? own : all;
       product.innerHTML = `
@@ -1136,6 +1138,7 @@
           $('#wornGrid').style.setProperty('--row', m.wornRow);
           $$('img', $('#wornGrid')).forEach((im, i) => im.classList.toggle('wide', i >= m.wornRow));
         }
+        $('#wornGrid').classList.toggle('spaced', !!m.wornSpaced);
         $('#worn').hidden = false;
       }
     }

@@ -415,7 +415,7 @@ body.unmasked .map-wrap{cursor:default}
 .pd-price{margin:16px 0 0;font:400 34px/1 var(--f-body)}
 .pd-desc{margin:22px 0 0;max-width:38ch;font:400 18px/1.5 var(--f-tag);text-wrap:pretty}
 .pd-details{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
-.pd-details li{padding:12px 0 11px;border-bottom:1px solid var(--line);font:400 16px/1.35 var(--f-tag);color:var(--mute)}
+.pd-details li{padding:12px 0 11px;border-bottom:1px solid var(--line);font:400 16px/1.35 var(--f-tag);color:var(--mute);text-wrap:balance}
 .pd-buy{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .pd-buy .btn{flex:1 1 180px}
 .pd-buy .cart{margin-top:-4px}
@@ -428,6 +428,9 @@ body.unmasked .map-wrap{cursor:default}
 .worn.row{grid-template-columns:repeat(var(--row),minmax(0,1fr));gap:0;max-width:none}
 .worn.row img{width:100%;max-height:none;aspect-ratio:1;object-fit:cover}
 .worn.row .wide{grid-column:1/-1;width:auto;max-width:min(100%,760px);max-height:calc(100svh - 110px);aspect-ratio:auto;margin-top:clamp(84px,12.5vw,190px)}
+/* one at a time, with the same wide space as the Mask Pod photos */
+.worn.spaced{gap:clamp(84px,12.5vw,190px)}
+.worn.spaced img{max-height:calc(100svh - 110px)}
 @media (max-width:640px){.worn.row{grid-template-columns:minmax(0,1fr)}}
 .page-product .gal-page{padding-top:clamp(96px,8vw,112px)}
 .pd-back{margin-top:24px}
@@ -442,7 +445,7 @@ body.unmasked .map-wrap{cursor:default}
   .pd.tall .pd-info{max-width:560px}
 }
 .pd.tall .pd-thumbs img{aspect-ratio:3/4}
-.fit :is(.item-img,.pd-main){background:#fff}
+.fit :is(.item-img,.pd-main){background:var(--fit,#fff)}
 .fit :is(.item-img,.pd-main) img{object-fit:contain}
 .fit .item-dots i:not(.on){background:rgba(0,0,0,.25)}
 @media (max-width:860px){.pd{grid-template-columns:minmax(0,1fr)}.pd-info{position:static}}

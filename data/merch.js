@@ -7,11 +7,14 @@
                (leave it out and the section disappears)
      wornRow — 3 puts the first three worn photos side by side with no gap (use square
                photos); any after that go underneath, smaller and centred
+     wornSpaced — true to show the worn photos one at a time, with a wide space between them
      details — short lines under the price
      pick    — versions the buyer chooses from: a title and a list of { name }, with
                photo: 0, 1, 2… (which product photo shows it) or swatch: '#color'
      tall    — true if the product photos are portrait (3:4) instead of landscape (4:3)
-     fit     — for photos on a white background: shows the whole photo, never cropped
+     fit     — shows the whole photo, never cropped: true for photos on white, or the photo's
+               own background colour ('#0E0D10') so the empty space blends in
+     fill    — with fit: photos that should fill the box anyway, { 'file': 'which part to keep' }
    where: 'online' (can be added to the bag) | 'onsite' (booth only)
    ========================================================= */
 window.MSQ_MERCH = [
@@ -36,10 +39,15 @@ window.MSQ_MERCH = [
     details: ['Cable coiled into the shape of a mask', 'Rechargeable battery', 'See-through case in four colours']
   },
   {
-    id: 'cards', name: 'PHOTOCARDS', price: 10000, where: 'onsite',
-    desc: 'Collectible cards with masked portraits. Numbered backs.',
-    images: ['photocards-1.jpg'],
-    details: ['Tilt the card and the mask appears', 'MR logo on the back', 'Some backs are signed and numbered']
+    id: 'cards', name: 'LENTICULAR PHOTOCARDS', price: 10000, where: 'onsite',
+    desc: 'Tilt cards of the three headliners, masked and unmasked.',
+    tall: true,
+    fit: '#0E0D10',
+    fill: { 'photocards-v2-2.webp': '50% 41%' },
+    images: ['photocards-v2-1.webp', 'photocards-v2-3.webp', 'photocards-v2-2.webp'],
+    worn: ['photocards-worn-bag.webp', 'photocards-worn-phone.webp'],
+    wornSpaced: true,
+    details: ['Three cards: Lady Gaga, Anyma and Peggy Gou', 'Tilt the card and the mask appears', 'Some backs are signed and numbered, only 20 of each']
   },
   {
     id: 'stickers', name: 'TATTOO STICKERS', price: 8000, where: 'onsite',
