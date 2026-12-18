@@ -26,8 +26,6 @@
     'logo':            { w: 1448, h: 1086, label: 'MR LOGO' },
     'poster':          { w: 800,  h: 1100, label: 'MAIN POSTER' },
     'map':             { w: 1623, h: 2296, label: 'FESTIVAL MAP' },
-    'ticket-dark':     { w: 1400, h: 560,  label: 'TICKET — NIGHT VERSION' },
-    'ticket-light':    { w: 1400, h: 560,  label: 'TICKET — LIGHT VERSION' },
     'teaser-ladygaga': { w: 600,  h: 800,  label: 'TEASER 01' },
     'teaser-anyma':    { w: 600,  h: 800,  label: 'TEASER 02' },
     'teaser-peggygou': { w: 600,  h: 800,  label: 'TEASER 03' },
@@ -144,6 +142,7 @@
     $$('.overlay').forEach(o => { o.hidden = true; });
     const mb = $('#menuBtn');
     if (mb) mb.setAttribute('aria-expanded', 'false');
+    if (history.state && history.state.ticket) history.back(); // leave no extra step behind (see openTicketModal)
   }
   $$('[data-close]').forEach(b => b.addEventListener('click', closeOverlays));
   $$('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeOverlays(); }));
@@ -175,10 +174,9 @@
   }
   $$('[data-scramble]').forEach(el => el.addEventListener('pointerenter', () => scramble(el)));
 
-  /* ---------- 5. MASK FOLLOWER + CLICK SPARKS (night theme only) ---------- */
+  /* ---------- 5. CURSOR TRAIL + CLICK SPARKS (night theme only) ---------- */
   const fxLayer = $('#fx');
   const WHISPERS = ['NOBODY SAW THAT', 'WHO ARE YOU?', 'NO FACES', 'MASK ON', 'ANONYMOUS', 'KEEP DANCING', 'NOT YOUR NAME'];
-  const MASK_PATH = 'M4 30C28 0 78 4 100 26C122 4 172 0 196 30C192 70 152 96 116 80C108 76 104 70 100 70C96 70 92 76 84 80C48 96 8 70 4 30ZM38 46a22 13 0 1 0 44 0a22 13 0 1 0-44 0ZM118 46a22 13 0 1 0 44 0a22 13 0 1 0-44 0Z';
 
   function spawnPixel(x, y, s, tx, ty) {
     if (!fxLayer) return;
@@ -189,23 +187,14 @@
     setTimeout(() => p.remove(), 620);
   }
 
-  const cur = $('#cursor');
-  if (cur && finePointer && !reduced) {
-    cur.innerHTML = `<svg viewBox="0 0 200 100" aria-hidden="true"><path fill-rule="evenodd" d="${MASK_PATH}"/></svg>`;
-    body.classList.add('has-cursor');
+  // pixels that fall off the cursor as it moves (the cursor itself is in styles.css)
+  if (finePointer && !reduced) {
     let lastTrail = 0;
     addEventListener('pointermove', e => {
-      cur.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
-      if (!calm() && e.timeStamp - lastTrail > 70) {
-        lastTrail = e.timeStamp;
-        spawnPixel(e.clientX, e.clientY, 5, rand(-12, 12), rand(-12, 12));
-      }
+      if (calm() || e.timeStamp - lastTrail < 70) return;
+      lastTrail = e.timeStamp;
+      spawnPixel(e.clientX + 14, e.clientY + 14, 5, rand(-12, 12), rand(-12, 12));
     }, { passive: true });
-    addEventListener('pointerdown', () => cur.classList.add('down'));
-    addEventListener('pointerup', () => cur.classList.remove('down'));
-    document.addEventListener('pointerover', e => {
-      cur.classList.toggle('big', !!e.target.closest('a,button,label,.teaser,.set,.mcard,.item-img'));
-    });
   }
 
   document.addEventListener('click', e => {
@@ -462,40 +451,224 @@
   }
 
   /* ---------- 13. TICKETS ---------- */
-  const newCode = () => '#' + String(Math.floor(100 + Math.random() * 8999)).padStart(4, '0');
-  let maskCode = store.get('sessionStorage', 'msq-code') || newCode();
+  const newCode = () => '#' + String(Math.floor(1 + Math.random() * 9999)).padStart(4, '0');
+  // every visit to the main page draws a new number, until something is reserved under it
+  const keepCode = () => store.set('sessionStorage', 'msq-code-kept', '1');
+  let maskCode = store.get('sessionStorage', 'msq-code');
+  if (!maskCode || ($('#tixForm') && !store.get('sessionStorage', 'msq-code-kept'))) maskCode = newCode();
   store.set('sessionStorage', 'msq-code', maskCode);
+  let stopRoll = null, rolling = ''; // what the number shows while its digits are still spinning
+
+  // What is written on the ticket. Positions are the ones in the ticket PDF (566.93 × 249.45 units);
+  // the artwork itself has these spots empty. The name stays in this page only: never saved or sent.
+  const ticket = { name: '', reserved: false };
+  const TICKET_W = 566.93, TICKET_H = 249.45;
+  const TICKET_TEXT = {
+    front: [{ f: 'code', piece: 'stub', x: 504.57, y: 231.35, size: 6, gap: 1.8, color: '#F5F0FF' }],
+    back: [
+      { f: 'name', piece: 'stub', x: 17.01, y: 46.66, size: 18, gap: .36, color: '#000', max: 104 },
+      { f: 'code', piece: 'stub', x: 17.01, y: 233.76, size: 6, gap: 1.8, color: '#000' },
+      { f: 'mask', piece: 'main', x: 356.65, y: 140.61, size: 34, gap: 0, color: '#73EFEB', mid: true, turn: -2.5 },
+      { f: 'mask', piece: 'main', x: 354.15, y: 141.87, size: 34, gap: 0, color: '#EA43D0', mid: true, turn: -2.5 },
+      { f: 'mask', piece: 'main', x: 355.4, y: 141.24, size: 34, gap: 0, color: '#000', mid: true, turn: -2.5 }
+    ]
+  };
+  const ticketWord = f => f === 'name' ? ticket.name : f === 'mask' ? rolling || maskCode : 'MSQ27' + (rolling || maskCode).slice(1);
+  // Anton has no Korean (or other non-Latin) letters, so those names use a heavy system font
+  const ticketFont = (word, size) => /[^\u0000-\u024f]/.test(word)
+    ? `900 ${size}px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif`
+    : `400 ${size}px Anton,"Arial Narrow",Impact,sans-serif`;
+  const ruler = document.createElement('canvas').getContext('2d');
+  const ticketSize = (t, word) => {
+    if (!t.max || !word) return t.size;
+    ruler.font = ticketFont(word, 100);
+    const wide = ruler.measureText(word).width / 100; // width at size 1
+    return Math.min(t.size, (t.max - t.gap * word.length) / wide); // long names get smaller instead of running off
+  };
+  const ticketText = (side, piece) => `<svg class="tk-text" viewBox="0 0 ${TICKET_W} ${TICKET_H}" aria-hidden="true">${TICKET_TEXT[side].filter(t => !piece || t.piece === piece).map(t =>
+    `<text data-f="${t.f}" data-i="${TICKET_TEXT[side].indexOf(t)}" data-side="${side}" x="${t.x}" y="${t.y}" letter-spacing="${t.gap}" fill="${t.color}"${t.mid ? ' text-anchor="middle"' : ''}${t.turn ? ` transform="rotate(${t.turn} ${t.x} ${t.y})"` : ''}></text>`).join('')}</svg>`;
+  function writeTicket(only, glitch) {
+    $$('.tk-text text').forEach(el => {
+      const t = TICKET_TEXT[el.dataset.side][el.dataset.i], word = ticketWord(t.f);
+      if (only && !only.includes(t.f)) return;
+      el.style.font = ticketFont(word, ticketSize(t, word));
+      clearInterval(el.tick);
+      el.textContent = word;
+      if (!glitch || !word || reduced || calm() || !el.closest('.t3')) return; // the pop-up and print always get the finished text
+      let step = 0;
+      const chars = [...word];
+      el.tick = setInterval(() => {
+        const done = ++step / 14 * chars.length;
+        el.textContent = chars.map((c, i) => c === ' ' || i < done ? c : pick('0123456789#%&XE')).join('');
+        if (step >= 14) clearInterval(el.tick);
+      }, 34);
+    });
+  }
+  // both sides in one picture, for the download button
+  async function ticketPicture() {
+    const Z = 2000 / TICKET_W, H = 880, GAP = 60;
+    const cv = document.createElement('canvas'), g = cv.getContext('2d');
+    cv.width = 2000; cv.height = H * 2 + GAP;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, cv.width, cv.height);
+    await document.fonts.load('18px Anton');
+    for (const [n, side] of ['front', 'back'].entries()) {
+      const im = new Image();
+      im.src = `assets/ticket-${side}.webp`;
+      await im.decode();
+      g.setTransform(1, 0, 0, 1, 0, n * (H + GAP));
+      g.drawImage(im, 0, 0, 2000, H);
+      TICKET_TEXT[side].forEach(t => {
+        const word = ticketWord(t.f);
+        g.setTransform(Z, 0, 0, Z, t.x * Z, t.y * Z + n * (H + GAP));
+        g.rotate((t.turn || 0) * Math.PI / 180);
+        g.font = ticketFont(word, ticketSize(t, word));
+        g.fillStyle = t.color;
+        let x = t.mid ? -g.measureText(word).width / 2 : 0;
+        if (!t.gap) return g.fillText(word, x, 0);
+        [...word].forEach(ch => { g.fillText(ch, x, 0); x += g.measureText(ch).width + t.gap; });
+      });
+    }
+    return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('empty')), 'image/png'));
+  }
+  $$('.tv-side').forEach(el => el.insertAdjacentHTML('beforeend', ticketText(el.dataset.side)));
+
+  if (history.state && history.state.ticket) history.replaceState(null, ''); // page reloaded with the pop-up open
+  addEventListener('popstate', e => {
+    if (e.state && e.state.ticket) openOverlay('#ticketView');
+    else if ($('#ticketView') && !$('#ticketView').hidden) closeOverlays();
+  });
+  // printing hides the rest of the page, which can lose your place: go back to it afterwards
+  let printY = 0;
+  addEventListener('beforeprint', () => { printY = scrollY; });
+  addEventListener('afterprint', () => requestAnimationFrame(() => scrollTo({ top: printY, behavior: 'instant' })));
 
   function openTicketModal(autoPrint) {
-    const light = calm();
-    resolveSlot(light ? 'ticket-light' : 'ticket-dark').then(({ url, real }) => {
-      const a = $('#tvDownload');
-      if (!a) return;
-      a.href = url;
-      a.download = `MASQUERAVE-2027-TICKET-${light ? 'LIGHT' : 'NIGHT'}.` + (real ? url.split('.').pop() : 'svg');
-    });
+    if (stopRoll) stopRoll();
     openOverlay('#ticketView');
+    // the pop-up counts as a step, so the browser's Back button closes it and you stay at the tickets
+    if (!(history.state && history.state.ticket)) history.pushState({ ticket: true }, '');
     if (autoPrint) setTimeout(() => window.print(), 250);
+  }
+
+  // 3D ticket: follows the mouse, drag to turn, click to flip, and the stub tears off
+  function ticket3d(box) {
+    // the torn edge of the stub as drawn on the ticket, "x,y" in % of the front side
+    const TEAR = '74.82,0 74.82,0 74.69,0.67 74.32,2.03 74.97,3.66 74.69,5.72 74.51,6.42 74.25,7.46 75.36,8.25 74.27,10.2 75.36,11.17 75.05,12.01 75.53,13.6 74.79,14.4 74.98,16.64 74.26,17.48 75.13,19.63 75.32,20.46 75.09,21.52 75.28,22.83 75.15,24.57 75.01,26.57 75,27.37 74.7,29.49 75.37,31.34 75.15,33.58 74.67,34.31 75.52,36.26 74.39,38.23 75.33,40.6 75.53,42.79 75.88,44.53 75.95,45.67 74.84,47.66 75.53,49.26 74.5,50.98 75.28,52.18 75.02,54.61 75.34,55.56 74.6,56.32 74.44,58.42 74.31,60.84 74.67,62.9 74.32,64.86 75.07,66.12 75.35,67.02 74.97,68.93 74.72,71.06 74.72,71.97 74.63,73.93 74.39,75.97 74.47,76.68 75.16,78.82 74.88,80.53 74.45,82.38 75.49,84.73 75.15,86.99 75.53,88.25 75.07,89.7 74.53,91.73 74.56,92.89 75.66,95.37 74.62,97.08 75.91,98.02 74.97,100'.split(' ').map(p => p.split(',').map(Number));
+    const shape = (edge, end) => [[end, 0], ...edge, [end, 100]];
+    const clip = (pts, back) => `clip-path:polygon(${pts.map(([x, y]) => `${back ? 100 - x : x}% ${y}%`).join(',')})`;
+    const THICK = 7, REST = { x: 9, y: -17 };
+    const piece = (name, end) => {
+      const pts = shape(TEAR, end);
+      const paper = Array.from({ length: THICK - 1 }, (_, i) => `<i style="${clip(pts)};transform:translateZ(${i + 1 - THICK / 2}px)"></i>`).join('');
+      return `<div class="t3-piece t3-${name}">${paper}
+        <div class="t3-side" style="${clip(pts)};background-image:url(assets/ticket-front.webp);transform:translateZ(${THICK / 2}px)">${ticketText('front', name)}</div>
+        <div class="t3-side" style="${clip(pts, true)};background-image:url(assets/ticket-back.webp);transform:rotateY(180deg) translateZ(${THICK / 2}px)">${ticketText('back', name)}</div></div>`;
+    };
+    box.innerHTML = `<div class="t3-turn">${piece('main', 0)}${piece('stub', 100)}</div>`;
+    const turn = $('.t3-turn', box), tear = $('#t3Tear');
+    let side = 0, tilt = REST, from = null; // side: 0 = front, 180 = back, and so on round
+    const draw = (extra = 0) => {
+      turn.style.transform = `rotateX(${tilt.x}deg) rotateY(${side + tilt.y + extra}deg)`;
+      turn.style.setProperty('--shine', `${50 + (tilt.y + extra % 180) * 1.6}%`);
+    };
+    const turnTo = deg => {
+      side = deg;
+      box.classList.add('flip');
+      draw();
+      clearTimeout(turnTo.t);
+      turnTo.t = setTimeout(() => box.classList.remove('flip'), 850);
+      beep(260, .06, 'triangle', .04);
+    };
+    box.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      from = { x: e.clientX, d: 0 };
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', e => {
+      if (from) {
+        from.d = (e.clientX - from.x) * .5;
+        if (Math.abs(from.d) > 3) { box.classList.remove('flip'); box.classList.add('held'); draw(from.d); }
+      } else if (e.pointerType === 'mouse' && !calm() && !reduced) {
+        const r = box.getBoundingClientRect();
+        tilt = { x: (.5 - (e.clientY - r.top) / r.height) * 22, y: ((e.clientX - r.left) / r.width - .5) * 36 };
+        draw();
+      }
+    });
+    box.addEventListener('pointerup', () => {
+      if (!from) return;
+      const held = box.classList.contains('held'), d = from.d;
+      from = null;
+      box.classList.remove('held');
+      void turn.offsetWidth;
+      // a click flips it; a drag lands on whichever side is closer, 45° is enough to turn it over
+      turnTo(side + (held ? Math.sign(d) * Math.floor((Math.abs(d) + 135) / 180) * 180 : 180));
+    });
+    box.addEventListener('pointercancel', () => { from = null; box.classList.remove('held'); draw(); });
+    box.addEventListener('pointerleave', () => { if (!from) { tilt = REST; draw(); } });
+    $('#t3Flip').addEventListener('click', () => turnTo(side + 180));
+    tear.addEventListener('click', () => {
+      const torn = box.classList.toggle('torn');
+      tear.textContent = torn ? 'Put it back' : 'Tear the stub';
+      tear.setAttribute('aria-pressed', String(torn));
+      if (torn) [0, 130, 300, 430].forEach(t => setTimeout(() => beep(rand(90, 160), .05, 'sawtooth', .05), t));
+    });
+    draw();
+    return { showBack: () => { if (side / 180 % 2 === 0) turnTo(side + 180); } };
   }
 
   const tixForm = $('#tixForm');
   if (tixForm) {
     const PRICE = Number(tixForm.dataset.price) || 89000;
     const ticketArt = $('#ticketLive');
+    const live = ticketArt && ticket3d(ticketArt);
     const maskNum = $('#maskNum');
     let qty = 1;
+    const doneText = () => { $('#doneMsg').textContent = `RESERVED FOR MASK ${maskCode} — READY TO VIEW OR PRINT`; };
     const setCode = c => {
       maskCode = c;
       store.set('sessionStorage', 'msq-code', c);
-      if (maskNum) maskNum.textContent = c;
+      showCode();
+      if (ticket.reserved) doneText();
     };
-    setCode(maskCode);
+    const showCode = () => {
+      if (maskNum) maskNum.textContent = rolling || maskCode;
+      writeTicket(['mask', 'code']);
+    };
+    // slot machine: all four digits spin, then stop one by one from the left
+    let spin = 0;
+    const roll = c => {
+      clearInterval(spin);
+      rolling = '';
+      setCode(c);
+      if (calm() || reduced) return;
+      let step = 0, stopped = 0;
+      stopRoll = () => { clearInterval(spin); rolling = ''; stopRoll = null; maskNum.classList.remove('rolling'); showCode(); };
+      const tick = () => {
+        const n = Math.max(0, Math.floor((step++ - 8) / 6)); // digits that have stopped
+        if (n > stopped) { stopped = n; beep(300 + n * 110, .05, 'square', .04); }
+        if (n >= 4) return stopRoll();
+        rolling = '#' + [...maskCode.slice(1)].map((d, i) => i < n ? d : Math.floor(Math.random() * 10)).join('');
+        showCode();
+      };
+      maskNum.classList.add('rolling');
+      tick();
+      spin = setInterval(tick, 45);
+    };
+    showCode();
+    // the first draw happens in front of you, when the tickets come into view
+    const firstDraw = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      firstDraw.disconnect();
+      if (!store.get('sessionStorage', 'msq-code-kept')) roll(maskCode);
+    }, { threshold: 1 });
+    firstDraw.observe(maskNum);
     const glitchTicket = () => {
       if (!ticketArt || calm() || reduced) return;
       ticketArt.classList.remove('glitch-hit'); void ticketArt.offsetWidth;
       ticketArt.classList.add('glitch-hit');
     };
-    $('#reroll').addEventListener('click', () => { setCode(newCode()); glitchTicket(); });
+    $('#reroll').addEventListener('click', () => { roll(newCode()); if (live) live.showBack(); }); // the back has the big number
 
     const update = () => {
       $$('.tile', tixForm).forEach(t => t.classList.toggle('on', $('input', t).checked));
@@ -513,17 +686,6 @@
     $('#qtyPlus').addEventListener('click', () => { qty = Math.min(8, qty + 1); update(); glitchTicket(); });
     update();
 
-    if (ticketArt && finePointer && !reduced) {
-      ticketArt.addEventListener('pointermove', e => {
-        if (calm()) return;
-        const r = ticketArt.getBoundingClientRect();
-        const rx = ((e.clientY - r.top) / r.height - .5) * -12;
-        const ry = ((e.clientX - r.left) / r.width - .5) * 16;
-        ticketArt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-      });
-      ticketArt.addEventListener('pointerleave', () => { ticketArt.style.transform = ''; });
-    }
-
     tixForm.addEventListener('submit', e => {
       e.preventDefault();
       if (!tixForm.reportValidity()) return;
@@ -534,13 +696,36 @@
         setTimeout(() => { stamp.hidden = true; }, 1550);
       }
       beep(110, .28, 'sawtooth', .11, -40);
-      glitchTicket();
-      $('#doneMsg').textContent = `RESERVED FOR MASK ${maskCode} — READY TO VIEW OR PRINT`;
+      ticket.name = $('#gName').value.trim().slice(0, 40);
+      ticket.reserved = true;
+      if (stopRoll) stopRoll();
+      keepCode();
+      doneText();
       $('#tixDone').hidden = false;
+      // once the stamp is gone, the ticket turns over and the name is printed on it
+      setTimeout(() => {
+        if (!live) return writeTicket(['name']);
+        const r = ticketArt.getBoundingClientRect();
+        if (r.top < 60 || r.bottom > innerHeight) ticketArt.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+        live.showBack();
+        setTimeout(() => {
+          writeTicket(['name'], true);
+          [0, 70, 140, 210].forEach(t => setTimeout(() => beep(rand(500, 900), .03, 'square', .03), t));
+        }, 750);
+      }, 1450);
     });
 
     $('#openTicket').addEventListener('click', () => openTicketModal(false));
     $('#printTicket').addEventListener('click', () => openTicketModal(true));
+    $('#tvDownload').addEventListener('click', async () => {
+      try {
+        const url = URL.createObjectURL(await ticketPicture()), a = document.createElement('a');
+        a.href = url;
+        a.download = `MASQUERAVE-2027-TICKET-${maskCode.slice(1)}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (e) { window.print(); } // pages opened straight from a folder can't save pictures; print to PDF instead
+    });
     const tvPrint = $('#tvPrint');
     if (tvPrint) tvPrint.addEventListener('click', () => window.print());
   }
@@ -731,10 +916,17 @@
 
   /* ---------- 16. MERCH (photo loop on hover) + BAG (kept across pages) ---------- */
   const MERCH = Array.isArray(window.MSQ_MERCH) ? window.MSQ_MERCH : [];
-  const bag = new Map();
+  const bag = new Map(); // key → quantity; a key is the item id, plus the chosen version: 'bag:EDM'
+  const picksOf = m => (m && m.pick ? m.pick.list : []);
+  const fromKey = key => {
+    const [id, name] = String(key).split(':'), m = MERCH.find(x => x.id === id), list = picksOf(m);
+    const pick = list.find(p => p.name === name) || list[0];
+    return m ? { m, pick, key: pick ? `${id}:${pick.name}` : id } : null;
+  };
   try {
-    (JSON.parse(store.get('sessionStorage', 'msq-bag') || '[]') || []).forEach(([id, q]) => {
-      if (MERCH.some(m => m.id === id) && q > 0) bag.set(id, q);
+    (JSON.parse(store.get('sessionStorage', 'msq-bag') || '[]') || []).forEach(([key, q]) => {
+      const it = fromKey(key);
+      if (it && q > 0) bag.set(it.key, (bag.get(it.key) || 0) + q);
     });
   } catch (e) {}
 
@@ -743,10 +935,9 @@
     let count = 0, total = 0;
     const rows = [];
     bag.forEach((q, id) => {
-      const m = MERCH.find(x => x.id === id);
-      if (!m) return;
+      const { m, pick } = fromKey(id);
       count += q; total += m.price * q;
-      rows.push(`<div class="bag-row"><div><b>${m.name}</b><small>${won(m.price * q)}</small></div>
+      rows.push(`<div class="bag-row"><div><b>${m.name}</b>${pick ? `<span class="bag-pick">${pick.swatch ? `<i style="background:${pick.swatch}"></i>` : ''}${pick.name}</span>` : ''}<small>${won(m.price * q)}</small></div>
         <div class="bag-q"><button type="button" data-d="-1" data-id="${id}" aria-label="One less">−</button><span>${q}</span><button type="button" data-d="1" data-id="${id}" aria-label="One more">+</button></div></div>`);
     });
     if (countEl) countEl.textContent = count;
@@ -775,6 +966,7 @@
     const msg = $('#bagMsg');
     msg.textContent = `PRE-ORDER RESERVED UNDER MASK ${maskCode}. PICK UP AT THE MERCH BOOTH WITH YOUR MASK NUMBER.`;
     msg.hidden = false;
+    keepCode();
     bag.clear();
     renderBag();
   });
@@ -786,8 +978,10 @@
     bag.set(id, (bag.get(id) || 0) + n);
     renderBag();
     beep(520, .07, 'triangle', .06);
-    toast('ADDED TO BAG');
+    const it = fromKey(id);
+    toast(it.pick ? `ADDED TO BAG · ${it.pick.name}` : 'ADDED TO BAG');
   };
+  const pickTags = (m, on) => picksOf(m).map((p, i) => `<button type="button" class="pick${i === on ? ' on' : ''}" data-pick="${m.id}:${p.name}"${on === undefined ? '' : ` aria-pressed="${i === on}"`}>${p.swatch ? `<i style="background:${p.swatch}"></i>` : ''}${p.name}</button>`).join('');
   // shows photo n of a box; returns a function that does it
   const photoLoop = box => {
     const imgs = $$('img', box), dots = $$('.item-dots i', box);
@@ -830,6 +1024,7 @@
                 ? `<button type="button" class="btn btn-pink btn-cart" data-add="${m.id}" aria-label="Add ${m.name} to bag" title="Add to bag">${CART}</button>`
                 : `<span class="info" style="font-size:11px;color:var(--pink)">AT THE BOOTH</span>`}
             </div>
+            ${m.where === 'online' && m.pick ? `<div class="item-pick" hidden><span class="label">${m.pick.title}</span><div class="picks">${pickTags(m)}</div></div>` : ''}
           </div>
         </article>`;
     }).join('');
@@ -848,7 +1043,16 @@
       });
       el.addEventListener('pointerleave', () => { clearInterval(timer); loop.show(0, false); });
     });
-    $$('[data-add]', box).forEach(b => b.addEventListener('click', () => addToBag(b.dataset.add)));
+    $$('[data-add]', box).forEach(b => {
+      const panel = $('.item-pick', b.closest('.item'));
+      if (!panel) return b.addEventListener('click', () => addToBag(b.dataset.add));
+      b.setAttribute('aria-expanded', 'false');
+      const open = on => { panel.hidden = !on; b.setAttribute('aria-expanded', String(on)); };
+      b.addEventListener('click', () => { open(true); $('.pick', panel).focus({ preventScroll: true }); });
+      $$('.pick', panel).forEach(p => p.addEventListener('click', () => { addToBag(p.dataset.pick); open(false); b.focus({ preventScroll: true }); }));
+      panel.addEventListener('keydown', e => { if (e.key === 'Escape') { open(false); b.focus(); } });
+      document.addEventListener('pointerdown', e => { if (!panel.hidden && !panel.contains(e.target)) open(false); });
+    });
   }
 
   const shelf = $('#shelf');
@@ -888,6 +1092,7 @@
           <p class="pd-desc">${m.desc || ''}</p>
           ${m.details ? `<ul class="pd-details">${m.details.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
           ${m.where === 'online' ? `
+          ${m.pick ? `<div class="pd-pick"><span class="label">${m.pick.title}</span><div class="picks">${pickTags(m, 0)}</div></div>` : ''}
           <div class="pd-buy">
             <div class="qty"><button type="button" data-q="-1" aria-label="One less">−</button><output id="pdQty">1</output><button type="button" data-q="1" aria-label="One more">+</button></div>
             <button type="button" class="btn btn-pink" id="pdAdd">${CART} Add to bag</button>
@@ -898,9 +1103,22 @@
         </div>`;
       guardPhotos(product);
       const loop = photoLoop($('.pd-main', product)), thumbs = $$('.pd-thumbs button', product);
+      const picks = $$('.pd-pick .pick', product);
+      let picked = 0; // photo and version follow each other when a version has its own photo
+      const showPhoto = i => { loop.show(i); thumbs.forEach((x, k) => x.classList.toggle('on', k === i)); };
+      const choose = n => {
+        picked = n;
+        picks.forEach((x, k) => { x.classList.toggle('on', k === n); x.setAttribute('aria-pressed', String(k === n)); });
+      };
       thumbs.forEach((b, i) => b.addEventListener('click', () => {
-        loop.show(i);
-        thumbs.forEach((x, k) => x.classList.toggle('on', k === i));
+        showPhoto(i);
+        const n = picksOf(m).findIndex(p => p.photo === i);
+        if (n >= 0) choose(n);
+      }));
+      picks.forEach((b, n) => b.addEventListener('click', () => {
+        choose(n);
+        const i = picksOf(m)[n].photo;
+        if (i !== undefined && i !== loop.at()) showPhoto(i);
       }));
       if (m.where === 'online') {
         let q = 1;
@@ -908,7 +1126,7 @@
           q = Math.min(9, Math.max(1, q + Number(b.dataset.q)));
           $('#pdQty').textContent = q;
         }));
-        $('#pdAdd').addEventListener('click', () => addToBag(m.id, q));
+        $('#pdAdd').addEventListener('click', () => addToBag(picks.length ? picks[picked].dataset.pick : m.id, q));
       }
       if (worn.length) {
         $('#wornGrid').innerHTML = photoTags(m, worn).replaceAll(' loading="lazy"', ''); // loaded up front so the page doesn't jump while scrolling

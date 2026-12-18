@@ -19,7 +19,8 @@ Static HTML/CSS/JS site for **MASQUERAVE** · May 01, 2027, 20:00 — 02:00 · N
 assets/
   logo.png (transparent, used by the site)  logo.jpg (original)  poster.jpg  map.jpg
   hero/      face.webp, title-paper.webp, wear.webp
-  ticket-dark.png  ticket-light.png
+  cursor.png  cursor-on.png (+ @2x) — the metal cursor: silver arrow, and a holographic hand over anything clickable
+  ticket-front.webp  ticket-back.webp (the 3D ticket; name and numbers are left empty, app.js writes them)
   teaser-ladygaga.jpg  teaser-anyma.jpg  teaser-peggygou.jpg  (+ a -torn.webp of each, shown until opened)
   gallery/   mask-001.jpg, mask-002.jpg, …
   merch/     satin-bag-1.jpg, mask-pod-1.jpg, …

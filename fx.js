@@ -232,12 +232,6 @@
     reveals.forEach(el => rev.observe(el));
   } else reveals.forEach(el => el.classList.add('in'));
 
-  /* ---------- 7. Mask follower: only while a mouse is on the page ---------- */
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse' || e.pointerType === 'pen') body.classList.add('cursor-live');
-  }, { passive: true });
-  document.documentElement.addEventListener('mouseleave', () => body.classList.remove('cursor-live'));
-
   /* ---------- 8. Fit the hero title to the screen (never cut off) ---------- */
   const hero = $('.hero-title');
   const fitHero = () => {

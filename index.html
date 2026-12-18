@@ -171,10 +171,12 @@
       </form>
 
       <div class="ticket-stage">
-        <figure class="ticket-art" id="ticketLive">
-          <img class="tk-dark" data-slot="ticket-dark" alt="MASQUERAVE 2027 ticket — night version" />
-          <img class="tk-light" data-slot="ticket-light" alt="MASQUERAVE 2027 ticket — light version" />
-        </figure>
+        <!-- the 3D ticket is built here by app.js (section 13) from assets/ticket-front.webp and ticket-back.webp -->
+        <div class="t3" id="ticketLive" role="img" aria-label="MASQUERAVE 2027 ticket, May 01, Nami Island, with a tear-off stub"></div>
+        <div class="t3-ctrl">
+          <button type="button" class="btn btn-sm" id="t3Flip">Flip</button>
+          <button type="button" class="btn btn-sm" id="t3Tear" aria-pressed="false">Tear the stub</button>
+        </div>
       </div>
     </div>
   </section>
@@ -299,10 +301,10 @@
 <div class="overlay" id="ticketView" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle">
   <div class="modal modal-wide">
     <div class="modal-head"><h3 id="tvTitle">Your Ticket</h3><button type="button" class="x" data-close aria-label="Close">✕</button></div>
-    <img class="tv-img tk-dark" data-slot="ticket-dark" alt="MASQUERAVE 2027 ticket — night version" />
-    <img class="tv-img tk-light" data-slot="ticket-light" alt="MASQUERAVE 2027 ticket — light version" />
+    <div class="tv-side" data-side="front"><img class="tv-img" src="assets/ticket-front.webp" width="2000" height="880" alt="MASQUERAVE 2027 ticket, front" /></div>
+    <div class="tv-side" data-side="back"><img class="tv-img" src="assets/ticket-back.webp" width="2000" height="880" alt="MASQUERAVE 2027 ticket, back" /></div>
     <div class="tv-actions">
-      <a class="btn btn-sm" id="tvDownload" href="#">DOWNLOAD</a>
+      <button type="button" class="btn btn-sm" id="tvDownload">DOWNLOAD</button>
       <button type="button" class="btn btn-sm btn-pink" id="tvPrint">PRINT</button>
     </div>
   </div>
@@ -322,7 +324,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="stamp" id="stamp" hidden aria-hidden="true"><strong>Access Granted</strong><span id="stampSub"></span></div>
 <div id="fx" aria-hidden="true"></div>
-<div id="cursor" aria-hidden="true"></div>
 
 <script>
   /* Failsafe: if a script breaks or fails to load, never trap anyone behind the gate */
