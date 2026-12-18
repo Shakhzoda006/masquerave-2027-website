@@ -19,7 +19,7 @@
    ========================================================= */
 window.MSQ_MERCH = [
   {
-    id: 'bag', name: 'THORNVEIL BAG', price: 22000, where: 'online',
+    id: 'bag', name: 'THORNVEIL BAG', price: 69000, where: 'online',
     desc: 'A holographic bag where thorns become the mask: the headliner’s face, veiled.',
     tall: true,
     pick: { title: 'Version', list: [{ name: 'EDM', photo: 0 }, { name: 'TECHNO', photo: 1 }, { name: 'HOUSE', photo: 2 }] },
