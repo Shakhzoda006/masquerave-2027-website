@@ -379,8 +379,8 @@ body.unmasked .map-wrap{cursor:default}
 .worn img{max-height:92svh}
 .worn.row{grid-template-columns:repeat(var(--row),minmax(0,1fr));gap:0;max-width:none}
 .worn.row img{width:100%;max-height:none;aspect-ratio:1;object-fit:cover}
-.worn.row .wide{grid-column:1/-1;aspect-ratio:16/9;object-position:50% 20%}
-@media (max-width:640px){.worn.row{grid-template-columns:minmax(0,1fr)}.worn.row .wide{aspect-ratio:4/3}}
+.worn.row .wide{grid-column:1/-1;width:min(100%,760px);aspect-ratio:auto;margin-top:clamp(36px,5vw,72px)}
+@media (max-width:640px){.worn.row{grid-template-columns:minmax(0,1fr)}}
 .page-product .gal-page{padding-top:clamp(96px,8vw,112px)}
 .pd-back{margin-top:24px}
 .shelf-more{grid-template-columns:repeat(3,minmax(0,1fr))!important}

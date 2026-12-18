@@ -911,7 +911,7 @@
         $('#pdAdd').addEventListener('click', () => addToBag(m.id, q));
       }
       if (worn.length) {
-        $('#wornGrid').innerHTML = photoTags(m, worn);
+        $('#wornGrid').innerHTML = photoTags(m, worn).replaceAll(' loading="lazy"', ''); // loaded up front so the page doesn't jump while scrolling
         guardPhotos($('#wornGrid'));
         if (m.wornRow) {
           $('#wornGrid').classList.add('row');

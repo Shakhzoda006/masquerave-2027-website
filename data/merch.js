@@ -6,7 +6,7 @@
      worn    — photos of people wearing it; shown large in their own section
                (leave it out and the section disappears)
      wornRow — 3 puts the first three worn photos side by side with no gap (use square
-               photos); any after that go underneath at full width
+               photos); any after that go underneath, smaller and centred
      details — short lines under the price
      tall    — true if the product photos are portrait (3:4) instead of landscape (4:3)
      fit     — for photos on a white background: shows the whole photo, never cropped
