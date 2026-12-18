@@ -3,7 +3,7 @@
    clock + countdown · 128 BPM beat while sound is on ·
    pink/mint split on big type · auto-glitch uploads ·
    glitch bar that follows the cursor · heading reveal ·
-   mask follower · fit-to-screen hero title
+   headings glitch under the mouse · fit-to-screen hero title
    ========================================================= */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -231,6 +231,50 @@
     }), { threshold: 0.2 });
     reveals.forEach(el => rev.observe(el));
   } else reveals.forEach(el => el.classList.add('in'));
+
+  /* ---------- 7. Big headings: one short glitch when the mouse lands on the letters ----------
+     The word is cut into horizontal strips that slip sideways and snap back, most of all along
+     its eye line, the same cut the headliners wear. Night theme only. */
+  const CUTS = [-25, 22, 34, 41, 47, 55, 62, 78, 125]; // strip edges, % of the word's height
+  const GLITCH_MS = 420;
+  function sliceHeading(word) {
+    if (reduced || calm() || word.classList.contains('cut')) return;
+    const text = word.textContent, box = document.createElement('span');
+    box.className = 'strips';
+    box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < CUTS.length - 1; i++) {
+      const strip = document.createElement('span');
+      strip.textContent = text;
+      strip.style.clipPath = `inset(${CUTS[i]}% -60% ${100 - CUTS[i + 1]}%)`;
+      const eyes = i > 0 && i < CUTS.length - 2, reach = eyes ? 0.42 : 0.07;
+      const side = i % 2 ? 1 : -1;
+      const steps = [1, -0.6, 0.75, -0.3, 0.12, 0].map(k => ({
+        transform: `translateX(${(side * k * reach * (0.45 + Math.random() * 0.55)).toFixed(3)}em)`, easing: 'steps(1,end)'
+      }));
+      box.append(strip);
+      strip.animate(steps, { duration: GLITCH_MS, fill: 'forwards' });
+    }
+    ['var(--pink)', 'var(--green)'].forEach((c, i) => { // the thin bright lines that cross the eyes
+      const line = document.createElement('i');
+      line.style.cssText = `top:${i ? 61 : 40}%;background:${c}`;
+      box.append(line);
+      line.animate([
+        { transform: `translateX(${i ? 9 : -7}%)`, opacity: 1 },
+        { transform: `translateX(${i ? -4 : 5}%)`, opacity: 1 },
+        { opacity: 0 }
+      ], { duration: GLITCH_MS * 0.7, easing: 'steps(3)', fill: 'forwards' });
+    });
+    word.append(box);
+    word.classList.add('cut');
+    setTimeout(() => { box.remove(); word.classList.remove('cut'); }, GLITCH_MS);
+  }
+  $$('.sec-title').forEach(h => {
+    const word = document.createElement('span'); // the letters only, not the empty space beside them
+    word.className = 'word';
+    word.append(...h.childNodes);
+    h.append(word);
+    word.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') sliceHeading(word); });
+  });
 
   /* ---------- 8. Fit the hero title to the screen (never cut off) ---------- */
   const hero = $('.hero-title');

@@ -14,7 +14,7 @@
      tall    — true if the product photos are portrait (3:4) instead of landscape (4:3)
      fit     — shows the whole photo, never cropped: true for photos on white, or the photo's
                own background colour ('#0E0D10') so the empty space blends in
-     fill    — with fit: photos that should fill the box anyway, { 'file': 'which part to keep' }
+     fill    — photos that fill the box, with the part to keep: { 'file': '50% 100%' } keeps the bottom
    where: 'online' (can be added to the bag) | 'onsite' (booth only)
    ========================================================= */
 window.MSQ_MERCH = [
@@ -52,7 +52,11 @@ window.MSQ_MERCH = [
   {
     id: 'stickers', name: 'TATTOO STICKERS', price: 8000, where: 'onsite',
     desc: 'Temporary glitch tattoos and logo stickers.',
-    images: ['stickers-1.jpg'],
+    tall: true,
+    fill: { 'stickers-v2-1.webp': '50% 55%' },
+    images: ['stickers-v2-1.webp', 'stickers-v2-2.webp'],
+    worn: ['stickers-worn-2.webp', 'stickers-worn-1.webp', 'stickers-worn-3.webp'],
+    wornSpaced: true,
     details: ['Masks, stars, flames and the MR logo', 'Temporary — made for one night']
   }
 ];

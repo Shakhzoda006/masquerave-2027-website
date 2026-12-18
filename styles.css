@@ -181,6 +181,11 @@ body.unmasked .hero-bg>img{filter:blur(18px) saturate(1.1) brightness(1.15);opac
 .sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;margin-bottom:clamp(26px,4vw,44px)}
 .sec-head>.tag{align-self:flex-start;margin-top:.9em}
 .sec-title{flex:1 1 auto;margin:0;font:400 clamp(44px,7vw,112px)/.95 var(--f-title);letter-spacing:-.01em;color:var(--fg);transform:skewY(var(--skew));transform-origin:left;transition:transform .35s var(--ease);--rgb:.025em}
+.sec-title .word{position:relative;display:inline-block}
+.sec-title .word.cut{color:transparent;text-shadow:none}
+.strips{position:absolute;inset:0;color:var(--fg);pointer-events:none;user-select:none}
+.strips span{position:absolute;inset:0;text-shadow:-.06em 0 0 var(--pink),.06em 0 0 var(--mint)}
+.strips i{position:absolute;left:-4%;width:108%;height:2px}
 .sec-action{align-self:center}
 .sec-sub{margin:calc(-1 * clamp(10px,2vw,22px)) 0 clamp(26px,4vw,44px);max-width:60ch;font:400 13px/1.6 var(--f-tag);color:var(--mute);text-transform:uppercase}
 .fx [data-reveal]{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
